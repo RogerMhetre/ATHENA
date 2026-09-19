@@ -44,3 +44,11 @@ sysinfo.txt
 
 # Auto-generated TextMeshPro files
 /[Aa]ssets/[Tt]ext[Mm]esh[Pp]ro/[Rr]esources/*
+
+#Environment secrets 
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
