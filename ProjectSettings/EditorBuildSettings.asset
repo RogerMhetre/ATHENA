@@ -8,5 +8,17 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Login.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 0
+    path: Assets/Scenes/SampleScene.unity
+    guid: e07c918d1bacf9c4d9c6803d6c57982b
+  - enabled: 1
+    path: Assets/Scenes/Scene_01_Morning.unity
+    guid: 37cbbc0039bad79428b460268f209c35
+  - enabled: 1
+    path: Assets/Scenes/Scene_02_Classroom.unity
+    guid: b6379d1a42e8763468cb5db8896b675e
+  - enabled: 1
+    path: Assets/Scenes/Scene_03_Bedroom.unity
+    guid: 1d8960dcfeb78654aa5dcbafc4943551
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
