@@ -1,9 +1,13 @@
 using TMPro;
 using UnityEngine;
+using System.Collections;
+using UnityEngine.UI;
 
 public class Scene3DialogueManager : MonoBehaviour
 {
     public TextMeshProUGUI dialogueText;
+
+    public GameObject brightLight;
 
     public GameObject mainNormal;
     public GameObject mainTableNormal;
@@ -85,6 +89,35 @@ public class Scene3DialogueManager : MonoBehaviour
         }
     }
 
+
+IEnumerator AthenaEntrance()
+{
+    Image light = brightLight.GetComponent<Image>();
+
+    Color c = light.color;
+
+    // Fade In
+    while (c.a < 1f)
+    {
+        c.a += Time.deltaTime * 2f;
+        light.color = c;
+        yield return null;
+    }
+
+    yield return new WaitForSeconds(1.5f);
+
+    athenaAppear.SetActive(true);
+
+    // Fade Out
+    while (c.a > 0f)
+    {
+        c.a -= Time.deltaTime * 2f;
+        light.color = c;
+        yield return null;
+    }
+
+    light.color = c;
+}
     void UpdateDialogue()
 {
     dialogueText.text = dialogues[dialogueIndex];
@@ -155,9 +188,11 @@ public class Scene3DialogueManager : MonoBehaviour
             break;
 
         case 18:
-            athenaAppear.SetActive(true);
+            StartCoroutine(AthenaEntrance());
             break;
     }
+
+    
 
 }
 }
