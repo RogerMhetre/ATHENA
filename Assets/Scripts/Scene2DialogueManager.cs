@@ -23,11 +23,11 @@ public class Scene2DialogueManager : MonoBehaviour
     string[] dialogues =
     {
         "Raj : Ahh!!! Where is this guy? Must be late as usual.",
-        "Friend : Hey bro! Sorry I'm late.",
+        "Rohan: Hey bro! Sorry I'm late.",
         "Raj :Ahh its okayyy!! Tell me did ur scholarship got approved?",
-        "Friend :  Scholaarshipppp?? Umm Nahhh broo It takes alot of time to get approved.",
+        "Rohan:   Scholaarshipppp?? Umm Nahhh broo It takes alot of time to get approved.",
         "Raj :  Heinnnnn??? Mine just got approved in the morning.",
-        "Friend :You must be lucky thennn… Now give me party in the Cantenn.",
+        "Rohan: You must be lucky thennn… Now give me party in the Cantenn.",
         "Raj :Ahh!! Shutuppp",
         "Teacher arrives and the lecture continues "
     };

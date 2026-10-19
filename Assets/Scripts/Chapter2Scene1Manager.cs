@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Chapter2Scene1Manager : MonoBehaviour
 {
@@ -28,35 +29,40 @@ public class Chapter2Scene1Manager : MonoBehaviour
         fadePanel.SetActive(true);
     }
 
-    void Update()
+   
+void Update()
+{
+    if (Input.GetKeyDown(KeyCode.E))
     {
-        if (Input.GetKeyDown(KeyCode.E))
+        if (sceneStep == 0)
         {
-            if (sceneStep == 0)
-            {
-                // Stretching → Normal
-                stretching.SetActive(false);
-                normal.SetActive(true);
+            // Stretching → Normal
+            stretching.SetActive(false);
+            normal.SetActive(true);
 
-                dialogueBox.SetActive(true);
+            dialogueBox.SetActive(true);
 
-                dialogueText.text =
-                    "What a wonderful night! Yesterday I learnt about the CIA Triad. " +
-                    "That mysterious figure ATHENA was really interesting. " +
-                    "I wish to see her again and learn new things.";
+            dialogueText.text =
+                "Raj :What a wonderful night! Yesterday I learnt about the CIA Triad. " +
+                "Raj :That mysterious figure ATHENA was really interesting. " +
+                "Raj :I wish to see her again and learn new things.";
 
-                sceneStep = 1;
-            }
-            else if (sceneStep == 1)
-            {
-                StartCoroutine(ChangeToPacking());
+            sceneStep = 1;
+        }
+        else if (sceneStep == 1)
+        {
+            StartCoroutine(ChangeToPacking());
 
-                sceneStep = 2;
-            }
+            sceneStep = 2;
+        }
+        else if (sceneStep == 2)
+        {
+            UnityEngine.SceneManagement.SceneManager.LoadScene("Ch2_scene2");
         }
     }
+}
 
-    IEnumerator ChangeToPacking()
+IEnumerator ChangeToPacking()
 {
     CanvasGroup fade = fadePanel.GetComponent<CanvasGroup>();
 
@@ -70,12 +76,14 @@ public class Chapter2Scene1Manager : MonoBehaviour
         yield return null;
     }
 
+    fade.alpha = 1f;
+
     // Change character while screen is black
     normal.SetActive(false);
     packing.SetActive(true);
 
     dialogueText.text =
-        "Now I should leave for college. I'm getting late.";
+        "Raj :Now I should leave for college. I'm getting late.";
 
     dialogueBox.SetActive(true);
 

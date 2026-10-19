@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using System.Collections;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class Scene3DialogueManager : MonoBehaviour
 {
@@ -27,41 +28,41 @@ public class Scene3DialogueManager : MonoBehaviour
 
     string[] dialogues =
 {
-    "Ahh! Damnn it was a pretty boring day….Ahh let me complete my assignments instead of wasting my time",
+    "Raj: Ahh! Damnn it was a pretty boring day….Ahh let me complete my assignments instead of wasting my time",
 
-    "(The user opens his laptop and starts working on his assignments)",
+    "( Raj opens his laptop and starts working on his assignments)",
 
-    "Aaai ggg!! Whats wrong with my laptop..Its dang slowww",
+    "Raj: Aaai ggg!! Whats wrong with my laptop..Its dang slowww",
 
-    "(The user finds that some of his assignment files are missing)",
+    "( Raj finds that some of his assignment files are missing)",
 
-    "Waitt!!!! I did not delete these files.. Where the heck these files went.",
+    "Raj: Waitt!!!! I did not delete these files.. Where the heck these files went.",
 
-    "(Call from Friend2)",
+    "(Call from Rohan )",
 
-    "Friend2 : Helloo",
+    "Rohan : Helloo",
 
-    "User : Heyy Broooo",
+    "Raj: Heyy Broooo",
 
-    "Friend2 : Dudeee!!! What are you doing",
+    "Rohan : Dudeee!!! What are you doing",
 
-    "User : Whatttt??",
+    "Raj:  Whatttt??",
 
-    "Friend2 : U have sent screenshots of ur Capstone Report to mee",
+    "Rohan : U have sent screenshots of ur Capstone Report to mee",
 
-    "User : What is happeingg!!! I am not doing thissss.. These are my private filess..I should see something before its too late",
+    "Raj:  What is happeingg!!! I am not doing thissss.. These are my private filess..I should see something before its too late",
 
-    "Friend2 : Yeaa Take caree broo",
+    "Rohan : Yeaa Take caree broo",
 
-    "User : Yess!! Bbye (Hangs up the call)",
+    "Raj: Yess!! Bbye (Hangs up the call)",
 
-    "(The user opens the college website)",
+    "( raj opens the college website)",
 
-    "User : Areyy yarr!!! Why this is so sloww",
+    "Raj:  Areyy yarr!!! Why this is so sloww",
 
     "Browser : Service unreachable",
 
-    "User : Devaaa!!! What is happening with mee…My files are deleted.. My Project is leaked andd noww nowww I cannot access my college websiteeee….",
+    "Raj: Devaaa!!! What is happening with mee…My files are deleted.. My Project is leaked andd noww nowww I cannot access my college websiteeee….",
 
     "(The room shines with a bright lightttt ATHENA appears)"
 };
@@ -82,10 +83,9 @@ public class Scene3DialogueManager : MonoBehaviour
                 UpdateDialogue();
             }
             else
-{
-    dialogueIndex = dialogues.Length - 1;
-    UpdateDialogue();
-}
+    {
+        SceneManager.LoadScene("Scene_1.1_AthenaCIA");
+    }
         }
     }
 
