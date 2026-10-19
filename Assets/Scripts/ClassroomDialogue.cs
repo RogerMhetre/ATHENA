@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class ClassroomDialogue : MonoBehaviour
 {
@@ -263,6 +264,7 @@ public class ClassroomDialogue : MonoBehaviour
         }
     }
 
+
     // =========================
     // MAIN DIALOGUE CONTROLLER
     // =========================
@@ -328,14 +330,13 @@ public class ClassroomDialogue : MonoBehaviour
             if (dialogueIndex < dialogues.Length)
             {
                 dialogueText.text = dialogues[dialogueIndex];
-
                 SetSpeaker(speakers[dialogueIndex]);
-
                 dialogueIndex++;
-
                 return;
             }
 
+            // All post-lecture dialogues are finished.
+            SceneManager.LoadScene("Ch2_scene3");
             return;
         }
 

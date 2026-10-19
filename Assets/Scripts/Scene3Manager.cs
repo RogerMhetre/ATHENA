@@ -1,6 +1,8 @@
+
 using TMPro;
 using UnityEngine;
 using System.Collections;
+using UnityEngine.SceneManagement;
 
 public class Scene3Manager : MonoBehaviour
 {
@@ -16,6 +18,9 @@ public class Scene3Manager : MonoBehaviour
 
     [Header("Fade")]
     public GameObject fadePanel;
+
+    // CHANGE THE NEXT SCENE NAME HERE
+    private string nextSceneName =  "Ch2_scene4";
 
     private int currentStep = 0;
 
@@ -44,69 +49,49 @@ public class Scene3Manager : MonoBehaviour
         switch (currentStep)
         {
             case 1:
-
                 ShowBackground(rohanTryingToFindGame);
 
                 dialogueText.text =
                     "Rohan: Ahh damnn this game is very difficult to find dang it.. I have nearly searched all websites all are selling the game one one is giving it for free….. Hang on a second this link looks interesting";
-
                 break;
 
-
             case 2:
-
                 ShowBackground(rohanFoundTheGame);
 
                 dialogueText.text =
                     "<i>Rohan finally finds the game on the link he thinks is interesting and decides to download it… Rohan downloads and installs the game and tries playing it.</i>";
-
                 break;
 
-
             case 3:
-
                 ShowBackground(rohanFoundTheGame);
 
                 dialogueText.text =
                     "Rohan: Ganpati Bappa Moryaaa!!! Hope it works\nYayyyyy the game is working.. Finally I have the latest and the best game in the world Gta Fan Andreas";
-
                 break;
 
-
             case 4:
-
                 ShowBackground(rohanDownloadingGame);
 
                 dialogueText.text =
                     "<i>Rohan downloads and installs the GTA Fan Andreas from a third party website and plays it he notices that his laptop is working slow after that installation.</i>";
-
                 break;
 
-
             case 5:
-
                 ShowBackground(rohanTryingToFindGame);
 
                 dialogueText.text =
                     "Rohan: Ahh dammnn My laptop is damnn sloww… Ahh maybe because it is a new game and its requirements are high….Ahh I Forgot I have to give this game to Raj also let me put this in pendrive and go to his home";
-
                 break;
 
-
             case 6:
-
                 ShowBackground(rohanInsertingPendrive);
 
                 dialogueText.text =
                     "<i>Rohan puts the game files and folder into a pendrive and goes to Raj's home.</i>";
-
                 break;
 
-
             default:
-
                 StartCoroutine(FadeToBlack());
-
                 break;
         }
     }
@@ -146,5 +131,8 @@ public class Scene3Manager : MonoBehaviour
         }
 
         canvasGroup.alpha = 1f;
+
+        // LOAD THE NEXT SCENE AFTER FADING TO BLACK
+        SceneManager.LoadScene(nextSceneName);
     }
 }

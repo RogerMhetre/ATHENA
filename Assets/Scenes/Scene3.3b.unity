@@ -1442,8 +1442,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0.02331543, y: -261.86038}
-  m_SizeDelta: {x: 9.8616, y: -513.9058}
+  m_AnchoredPosition: {x: 2.4771118, y: -441.99597}
+  m_SizeDelta: {x: 4.9541, y: -811.217}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1383971086
 MonoBehaviour:
@@ -1732,8 +1732,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 40
+  m_fontSizeBase: 40
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1801,8 +1801,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.011398, y: 0.0011024}
-  m_SizeDelta: {x: 1202.8, y: 148.85}
+  m_AnchoredPosition: {x: -0.0015564, y: 15.9928}
+  m_SizeDelta: {x: 1925, y: 236.8024}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1781933125
 GameObject:

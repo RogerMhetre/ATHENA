@@ -1,5 +1,6 @@
-        using TMPro;
+using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class DialogueManager : MonoBehaviour
 {
@@ -23,10 +24,10 @@ public class DialogueManager : MonoBehaviour
     string[] dialogues =
     {
         "Another day...\nRaj: Let's check my emails before college.",
-        "Looks like I received a new email.",
-        "Waaahhh!!! Finally my Scholarship is approved!",
-        "Hmmmm... This is really strange.",
-        "I should ask my friend about it."
+        "Raj:Looks like I received a new email.",
+        "Raj:Waaahhh!!! Finally my Scholarship is approved!",
+        "Raj:Hmmmm... This is really strange.",
+        "Raj:I should ask my friend about it."
     };
 
     void Start()

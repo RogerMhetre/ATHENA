@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Scene4DialogueManager : MonoBehaviour
 {
@@ -72,6 +73,7 @@ public class Scene4DialogueManager : MonoBehaviour
             {
                 Debug.Log("Scene Finished");
                 // Load next scene here later
+                SceneManager.LoadScene("Ch2_scene1");
             }
         }
     }

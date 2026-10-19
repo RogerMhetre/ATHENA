@@ -7,6 +7,8 @@ public class Scene6Manager : MonoBehaviour
     [Header("Dialogue UI")]
     public GameObject dialogueBox;
     public TMP_Text dialogueText;
+    public MissionLauncher missionLauncher;
+    public GameObject startMissionButton;
 
     [Header("Backgrounds")]
     public GameObject collegeLab;
@@ -38,9 +40,10 @@ public class Scene6Manager : MonoBehaviour
     public float fadeDuration = 1f;
 
     private int dialogueIndex = 0;
-
     private bool dialogueFinished = false;
     private bool teachingStarted = false;
+    private bool missionStarted = false;
+    private bool sceneEnding = false;
 
     // 0 = Teaching
     // 1 = Teaching1
@@ -48,48 +51,26 @@ public class Scene6Manager : MonoBehaviour
     // 3 = Teaching3
     private int teachingIndex = 0;
 
-
-    // =========================================================
-    // DIALOGUES
-    // =========================================================
-
     private string[] dialogues =
     {
         "Raj: Ahh!! We dont know what is happening!!!!!!!!!",
-
         "Athena: Hello studentsssz!!!",
-
         "Raj: Hello Athenaa Pleased to see you",
-
         "Rohan & Simran: A-A-A-Atheenaaaa",
-
         "Raj: Yess!!!!! This is Athenaaa you guys wanted to meet her right???",
-
         "Athena: Hello Rohan and Simran",
-
         "Simran: Hiii!! Athena waitttt how do you know our names?",
-
         "Athena: I know everythinggg and I also know that you guys are in some trouble Am I right?",
-
         "Rohan: Yess yess something is happening wid our lab",
-
         "Raj: Yess Athena!!! All our computers are shutting down slowly and we dont know what is happening",
-
         "Athena: Its the worms that is affecting your machines",
-
         "Simran: Worms!!! Ewww I hate worms how can they affect the system!!",
-
         "Athena: Nahhh!! These are computer worms let me explain"
     };
 
-
-    // =========================================================
-    // START
-    // =========================================================
-
     private void Start()
     {
-        // Make FadePanel invisible at the beginning
+        // Prepare the fade panel.
         CanvasGroup fadeGroup = fadePanel.GetComponent<CanvasGroup>();
 
         if (fadeGroup == null)
@@ -98,12 +79,12 @@ public class Scene6Manager : MonoBehaviour
         }
 
         fadeGroup.alpha = 0f;
+        fadePanel.SetActive(true);
 
+        // IMPORTANT: Keep the mission button hidden at the start.
+        startMissionButton.SetActive(false);
 
-        // -----------------------------------------------------
-        // BACKGROUNDS
-        // -----------------------------------------------------
-
+        // Backgrounds.
         collegeLab.SetActive(true);
 
         athenaTeaching.SetActive(false);
@@ -111,11 +92,7 @@ public class Scene6Manager : MonoBehaviour
         athenaTeaching2.SetActive(false);
         athenaTeaching3.SetActive(false);
 
-
-        // -----------------------------------------------------
-        // CHARACTERS
-        // -----------------------------------------------------
-
+        // Characters.
         SetRajStanding();
         SetRohanStanding();
         SetSimranStanding();
@@ -123,53 +100,38 @@ public class Scene6Manager : MonoBehaviour
         athenaNormal.SetActive(false);
         athenaTalking.SetActive(false);
 
-
-        // -----------------------------------------------------
-        // DIALOGUE
-        // -----------------------------------------------------
-
+        // Dialogue.
         dialogueBox.SetActive(true);
 
         dialogueIndex = 0;
         dialogueFinished = false;
         teachingStarted = false;
-
         teachingIndex = 0;
+
+        missionStarted = false;
+        sceneEnding = false;
 
         ShowDialogue();
     }
 
-
-    // =========================================================
-    // UPDATE
-    // =========================================================
-
     private void Update()
     {
+        // Stop progressing once the mission button appears.
+        if (startMissionButton.activeSelf || sceneEnding || missionStarted)
+        {
+            return;
+        }
+
         if (Input.GetKeyDown(KeyCode.E))
         {
-            // -------------------------------------------------
-            // FIRST HALF - CHARACTER DIALOGUE
-            // -------------------------------------------------
-
             if (!dialogueFinished)
             {
                 NextDialogue();
             }
-
-            // -------------------------------------------------
-            // SECOND HALF - TEACHING BACKGROUNDS
-            // -------------------------------------------------
-
             else if (!teachingStarted)
             {
                 StartCoroutine(StartTeaching());
             }
-
-            // -------------------------------------------------
-            // TEACHING SLIDES
-            // -------------------------------------------------
-
             else
             {
                 NextTeachingSlide();
@@ -177,9 +139,8 @@ public class Scene6Manager : MonoBehaviour
         }
     }
 
-
     // =========================================================
-    // SHOW DIALOGUE
+    // DIALOGUE
     // =========================================================
 
     private void ShowDialogue()
@@ -190,11 +151,6 @@ public class Scene6Manager : MonoBehaviour
         }
     }
 
-
-    // =========================================================
-    // NEXT DIALOGUE
-    // =========================================================
-
     private void NextDialogue()
     {
         dialogueIndex++;
@@ -202,19 +158,14 @@ public class Scene6Manager : MonoBehaviour
         if (dialogueIndex >= dialogues.Length)
         {
             dialogueFinished = true;
-
             dialogueText.text = "";
-
             dialogueBox.SetActive(false);
-
             return;
         }
 
         UpdateCharacters();
-
         ShowDialogue();
     }
-
 
     // =========================================================
     // CHARACTER CHANGES
@@ -222,7 +173,6 @@ public class Scene6Manager : MonoBehaviour
 
     private void UpdateCharacters()
     {
-        // Reset everyone
         SetRajStanding();
         SetRohanStanding();
         SetSimranStanding();
@@ -230,160 +180,67 @@ public class Scene6Manager : MonoBehaviour
         athenaNormal.SetActive(false);
         athenaTalking.SetActive(false);
 
-
         switch (dialogueIndex)
         {
-            // -------------------------------------------------
-            // ATHENA APPEARS
-            // -------------------------------------------------
-
             case 1:
-
                 athenaTalking.SetActive(true);
-
                 SetRohanShocked();
                 SetSimranShocked();
-
                 break;
-
-
-            // -------------------------------------------------
-            // RAJ
-            // -------------------------------------------------
 
             case 2:
-
                 athenaNormal.SetActive(true);
-
                 SetRajTalking();
-
                 break;
-
-
-            // -------------------------------------------------
-            // ROHAN + SIMRAN REACT
-            // -------------------------------------------------
 
             case 3:
-
                 athenaNormal.SetActive(true);
-
                 SetRohanShocked();
                 SetSimranShocked();
-
                 break;
-
-
-            // -------------------------------------------------
-            // RAJ
-            // -------------------------------------------------
 
             case 4:
-
                 athenaNormal.SetActive(true);
-
                 SetRajTalking();
-
                 break;
-
-
-            // -------------------------------------------------
-            // ATHENA
-            // -------------------------------------------------
 
             case 5:
-
                 athenaTalking.SetActive(true);
-
                 break;
-
-
-            // -------------------------------------------------
-            // SIMRAN
-            // -------------------------------------------------
 
             case 6:
-
                 athenaNormal.SetActive(true);
-
                 SetSimranTalking();
-
                 break;
-
-
-            // -------------------------------------------------
-            // ATHENA
-            // -------------------------------------------------
 
             case 7:
-
                 athenaTalking.SetActive(true);
-
                 break;
-
-
-            // -------------------------------------------------
-            // ROHAN
-            // -------------------------------------------------
 
             case 8:
-
                 athenaNormal.SetActive(true);
-
                 SetRohanTalking();
-
                 break;
-
-
-            // -------------------------------------------------
-            // RAJ
-            // -------------------------------------------------
 
             case 9:
-
                 athenaNormal.SetActive(true);
-
                 SetRajTalking();
-
                 break;
-
-
-            // -------------------------------------------------
-            // ATHENA - WORMS
-            // -------------------------------------------------
 
             case 10:
-
                 athenaTalking.SetActive(true);
-
                 break;
-
-
-            // -------------------------------------------------
-            // SIMRAN - WORMS REACTION
-            // -------------------------------------------------
 
             case 11:
-
                 athenaNormal.SetActive(true);
-
                 SetSimranTalking();
-
                 break;
 
-
-            // -------------------------------------------------
-            // ATHENA - LET ME EXPLAIN
-            // -------------------------------------------------
-
             case 12:
-
                 athenaTalking.SetActive(true);
-
                 break;
         }
     }
-
 
     // =========================================================
     // RAJ
@@ -395,13 +252,11 @@ public class Scene6Manager : MonoBehaviour
         rajTalking.SetActive(false);
     }
 
-
     private void SetRajTalking()
     {
         rajStanding.SetActive(false);
         rajTalking.SetActive(true);
     }
-
 
     // =========================================================
     // ROHAN
@@ -414,7 +269,6 @@ public class Scene6Manager : MonoBehaviour
         rohanShocked.SetActive(false);
     }
 
-
     private void SetRohanTalking()
     {
         rohanStanding.SetActive(false);
@@ -422,14 +276,12 @@ public class Scene6Manager : MonoBehaviour
         rohanShocked.SetActive(false);
     }
 
-
     private void SetRohanShocked()
     {
         rohanStanding.SetActive(false);
         rohanTalking.SetActive(false);
         rohanShocked.SetActive(true);
     }
-
 
     // =========================================================
     // SIMRAN
@@ -442,14 +294,12 @@ public class Scene6Manager : MonoBehaviour
         simranShocked.SetActive(false);
     }
 
-
     private void SetSimranTalking()
     {
         simranStanding.SetActive(false);
         simranTalking.SetActive(true);
         simranShocked.SetActive(false);
     }
-
 
     private void SetSimranShocked()
     {
@@ -458,7 +308,6 @@ public class Scene6Manager : MonoBehaviour
         simranShocked.SetActive(true);
     }
 
-
     // =========================================================
     // START TEACHING
     // =========================================================
@@ -466,28 +315,15 @@ public class Scene6Manager : MonoBehaviour
     private IEnumerator StartTeaching()
     {
         teachingStarted = true;
-
         teachingIndex = 0;
 
-
-        // -----------------------------------------------------
-        // FADE TO BLACK
-        // -----------------------------------------------------
-
+        // Fade to black.
         yield return StartCoroutine(Fade(1f));
 
-
-        // -----------------------------------------------------
-        // HIDE COLLEGE LAB
-        // -----------------------------------------------------
-
+        // Hide college lab.
         collegeLab.SetActive(false);
 
-
-        // -----------------------------------------------------
-        // HIDE ALL CHARACTERS
-        // -----------------------------------------------------
-
+        // Hide all characters.
         rajStanding.SetActive(false);
         rajTalking.SetActive(false);
 
@@ -502,25 +338,15 @@ public class Scene6Manager : MonoBehaviour
         athenaNormal.SetActive(false);
         athenaTalking.SetActive(false);
 
-
-        // -----------------------------------------------------
-        // SHOW FIRST TEACHING BACKGROUND
-        // -----------------------------------------------------
-
+        // Show first teaching slide.
         athenaTeaching.SetActive(true);
-
         athenaTeaching1.SetActive(false);
         athenaTeaching2.SetActive(false);
         athenaTeaching3.SetActive(false);
 
-
-        // -----------------------------------------------------
-        // FADE BACK IN
-        // -----------------------------------------------------
-
+        // Fade back in.
         yield return StartCoroutine(Fade(0f));
     }
-
 
     // =========================================================
     // NEXT TEACHING SLIDE
@@ -532,54 +358,29 @@ public class Scene6Manager : MonoBehaviour
 
         switch (teachingIndex)
         {
-            // -------------------------------------------------
-            // TEACHING 1
-            // -------------------------------------------------
-
             case 1:
-
                 athenaTeaching.SetActive(false);
                 athenaTeaching1.SetActive(true);
-
                 break;
-
-
-            // -------------------------------------------------
-            // TEACHING 2
-            // -------------------------------------------------
 
             case 2:
-
                 athenaTeaching1.SetActive(false);
                 athenaTeaching2.SetActive(true);
-
                 break;
-
-
-            // -------------------------------------------------
-            // TEACHING 3
-            // -------------------------------------------------
 
             case 3:
-
                 athenaTeaching2.SetActive(false);
                 athenaTeaching3.SetActive(true);
-
                 break;
 
-
-            // -------------------------------------------------
-            // END
-            // -------------------------------------------------
-
             case 4:
-
+                // Do not show the button immediately.
+                // First finish the ending fade.
+                sceneEnding = true;
                 StartCoroutine(EndScene());
-
                 break;
         }
     }
-
 
     // =========================================================
     // END SCENE
@@ -587,13 +388,45 @@ public class Scene6Manager : MonoBehaviour
 
     private IEnumerator EndScene()
     {
-        // Fade to black after final teaching slide
+        // Fade to black after the final teaching slide.
         yield return StartCoroutine(Fade(1f));
 
-        // Keep final screen black
-        yield return null;
+        // Display the final message.
+        dialogueBox.SetActive(true);
+        dialogueText.text =
+            "You have learned about computer worms! Click below to begin the mission.";
+
+        // Show the mission button only at the end.
+        startMissionButton.SetActive(true);
+
+        // Fade back in so the message and button are visible.
+        yield return StartCoroutine(Fade(0f));
+
+        sceneEnding = false;
     }
 
+    // =========================================================
+    // START WORM MISSION
+    // =========================================================
+
+    public void StartWormMission()
+    {
+        if (missionStarted)
+        {
+            return;
+        }
+
+        if (missionLauncher == null)
+        {
+            Debug.LogError("MissionLauncher is not assigned in the Inspector!");
+            return;
+        }
+
+        missionStarted = true;
+        startMissionButton.SetActive(false);
+
+        missionLauncher.LaunchWormMission();
+    }
 
     // =========================================================
     // FADE
@@ -608,11 +441,8 @@ public class Scene6Manager : MonoBehaviour
             canvasGroup = fadePanel.AddComponent<CanvasGroup>();
         }
 
-
         float startAlpha = canvasGroup.alpha;
-
         float time = 0f;
-
 
         while (time < fadeDuration)
         {
@@ -626,7 +456,6 @@ public class Scene6Manager : MonoBehaviour
 
             yield return null;
         }
-
 
         canvasGroup.alpha = targetAlpha;
     }

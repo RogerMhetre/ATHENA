@@ -28,6 +28,12 @@ public class PhishingSceneDialogueManager : MonoBehaviour
     // Fake Instagram Message
     public GameObject fakeInstagramMessage;
 
+    [Header("Phishing Mission")]
+public MissionLauncher missionLauncher;
+public GameObject startMissionButton;
+
+private bool missionStarted = false;
+
     private int dialogueIndex = 0;
 
     string[] dialogues =
@@ -183,23 +189,33 @@ public class PhishingSceneDialogueManager : MonoBehaviour
 
     void Start()
     {
+        missionStarted = false;
+        if (missionLauncher == null)
+            missionLauncher = FindFirstObjectByType<MissionLauncher>();
+        if (startMissionButton != null)
+            startMissionButton.SetActive(false);
+        else
+            Debug.LogError("Start Mission Button is not assigned on PhishingSceneDialogueManager.");
         UpdateDialogue();
     }
 
 
     void Update()
     {
+        if (startMissionButton != null && startMissionButton.activeSelf)
+            return;
+        if (missionStarted)
+            return;
         if (Input.GetKeyDown(KeyCode.E))
         {
-            dialogueIndex++;
-
-            if (dialogueIndex < dialogues.Length)
+            if (dialogueIndex < dialogues.Length - 1)
             {
+                dialogueIndex++;
                 UpdateDialogue();
             }
             else
             {
-                Debug.Log("Phishing Scene Finished");
+                Debug.Log("Phishing Scene Finished - mission button should be visible.");
             }
         }
     }
@@ -667,9 +683,38 @@ public class PhishingSceneDialogueManager : MonoBehaviour
             mainNormal.SetActive(true);
             rohanNormal.SetActive(true);
             simranNormal.SetActive(true);
-
-
+            dialogueText.text = "Raj: It's called Phishing. Click below to start the mission!";
+            if (startMissionButton != null)
+            {
+                startMissionButton.SetActive(true);
+                Debug.Log("Phishing mission button shown at the end of the scene.");
+            }
+            else
+            {
+                Debug.LogError("Start Mission Button is not assigned in the Inspector!");
+            }
             break;
     }
+}
+
+public void StartPhishingMission()
+{
+    if (missionStarted)
+        return;
+
+    if (missionLauncher == null)
+        missionLauncher = FindFirstObjectByType<MissionLauncher>();
+
+    if (missionLauncher == null)
+    {
+        Debug.LogError("No MissionLauncher found. Add MissionLauncher to an active GameObject in this scene, or assign it in the Inspector.");
+        return;
+    }
+
+    missionStarted = true;
+    if (startMissionButton != null)
+        startMissionButton.SetActive(false);
+
+    missionLauncher.LaunchPhishingMission();
 }
 }

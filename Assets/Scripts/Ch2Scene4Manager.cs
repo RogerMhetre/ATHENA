@@ -1,12 +1,18 @@
+
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Ch2Scene4Manager : MonoBehaviour
 {
     [Header("Dialogue UI")]
     public TMP_Text dialogueText;
     public GameObject fadePanel;
+    public MissionLauncher missionLauncher;
+
+    [Header("Mission Button")]
+    public GameObject startMissionButton;
 
     [Header("Backgrounds")]
     public GameObject scene4BG;
@@ -25,56 +31,74 @@ public class Ch2Scene4Manager : MonoBehaviour
     public GameObject rajTalking;
     public GameObject rajHappy;
 
+    [Header("Scene Transition")]
+    public string nextSceneName = "Ch2_scene5";
+    public float fadeDuration = 0.7f;
+
     private int dialogueIndex = 0;
     private CanvasGroup fadeCanvasGroup;
+    private bool missionStarted = false;
+    private bool isLoadingScene = false;
 
     void Start()
     {
-        // ==========================================
-        // FADE PANEL
-        // ==========================================
-
-        fadeCanvasGroup = fadePanel.GetComponent<CanvasGroup>();
-
-        if (fadeCanvasGroup == null)
+        // Set up the fade panel.
+        if (fadePanel != null)
         {
-            fadeCanvasGroup = fadePanel.AddComponent<CanvasGroup>();
+            fadeCanvasGroup = fadePanel.GetComponent<CanvasGroup>();
+
+            if (fadeCanvasGroup == null)
+            {
+                fadeCanvasGroup = fadePanel.AddComponent<CanvasGroup>();
+            }
+
+            fadeCanvasGroup.alpha = 0f;
+            fadeCanvasGroup.blocksRaycasts = false;
+            fadePanel.SetActive(true);
+        }
+        else
+        {
+            Debug.LogError("Fade Panel is not assigned!");
         }
 
-        fadeCanvasGroup.alpha = 0f;
-        fadePanel.SetActive(true);
+        // Hide the mission button initially.
+        if (startMissionButton != null)
+        {
+            startMissionButton.SetActive(false);
+        }
+        else
+        {
+            Debug.LogError("Start Mission Button is not assigned!");
+        }
 
-        // ==========================================
-        // BACKGROUNDS
-        // ==========================================
+        // Set initial backgrounds.
+        if (scene4BG != null) scene4BG.SetActive(true);
+        if (bedroomBG != null) bedroomBG.SetActive(false);
+        if (pendriveInserting != null) pendriveInserting.SetActive(false);
+        if (rajRohanHappy != null) rajRohanHappy.SetActive(false);
+        if (rajRohanTerrified != null) rajRohanTerrified.SetActive(false);
 
-        scene4BG.SetActive(true);
-        bedroomBG.SetActive(false);
-        pendriveInserting.SetActive(false);
-        rajRohanHappy.SetActive(false);
-        rajRohanTerrified.SetActive(false);
+        HideAllCharacters();
 
-        // ==========================================
-        // CHARACTER SPRITES
-        // ==========================================
-
-        rohanNormal.SetActive(false);
-        rohanTalking.SetActive(false);
-        rohanHoldingPendrive.SetActive(false);
-
-        rajNormal.SetActive(false);
-        rajTalking.SetActive(false);
-        rajHappy.SetActive(false);
-
-        // ==========================================
-        // FIRST DIALOGUE
-        // ==========================================
-
-        dialogueText.text = "Namaste Aunty!! Is user home ?";
+        if (dialogueText != null)
+        {
+            dialogueText.text = "Namaste Aunty!! Is User home?";
+        }
+        else
+        {
+            Debug.LogError("Dialogue Text is not assigned!");
+        }
     }
 
     void Update()
     {
+        if (isLoadingScene || missionStarted)
+            return;
+
+        if (startMissionButton != null &&
+            startMissionButton.activeSelf)
+            return;
+
         if (Input.GetKeyDown(KeyCode.E))
         {
             NextDialogue();
@@ -83,237 +107,253 @@ public class Ch2Scene4Manager : MonoBehaviour
 
     void NextDialogue()
     {
+        if (dialogueText == null)
+            return;
+
         dialogueIndex++;
 
-        // Hide all character sprites
         HideAllCharacters();
 
         switch (dialogueIndex)
         {
-            // ==========================================
-            // MOM + FRIEND
-            // ==========================================
-
             case 1:
                 dialogueText.text =
-                    "Namaste Betaa!! User is in his room go and meet him";
+                    "Raj's Mom: Namaste Betaa!! User is in his room. Go and meet him.";
                 break;
 
             case 2:
                 dialogueText.text =
-                    "Sure Aunty....Thank you";
+                    "Rohan: Sure Aunty.... Thank you!";
                 break;
-
-            // ==========================================
-            // FRIEND ENTERS ROHAN'S ROOM
-            // ==========================================
 
             case 3:
-                scene4BG.SetActive(false);
-                bedroomBG.SetActive(true);
+                if (scene4BG != null) scene4BG.SetActive(false);
+                if (bedroomBG != null) bedroomBG.SetActive(true);
 
-                // Both characters standing normally
-                rohanNormal.SetActive(true);
-                rajNormal.SetActive(true);
+                if (rohanNormal != null) rohanNormal.SetActive(true);
+                if (rajNormal != null) rajNormal.SetActive(true);
 
                 dialogueText.text = "";
                 break;
-
-            // ==========================================
-            // ROHAN TALKS
-            // ==========================================
 
             case 4:
-                rohanNormal.SetActive(false);
-
-                rohanTalking.SetActive(true);
-                rajNormal.SetActive(true);
+                if (rohanTalking != null) rohanTalking.SetActive(true);
+                if (rajNormal != null) rajNormal.SetActive(true);
 
                 dialogueText.text =
-                    "Heyyy broooo look what I broughtttt for youuuu";
+                    "Rohan: Heyyy broooo, look what I broughtttt for youuuu!";
                 break;
-
-            // ==========================================
-            // RAJ TALKS
-            // ==========================================
 
             case 5:
-                rohanTalking.SetActive(false);
-
-                rohanNormal.SetActive(true);
-                rajTalking.SetActive(true);
+                if (rohanNormal != null) rohanNormal.SetActive(true);
+                if (rajTalking != null) rajTalking.SetActive(true);
 
                 dialogueText.text =
-                    "Ohh damnnn surprise???? Show";
+                    "Raj: Ohh damnnn, surprise???? Show!";
                 break;
-
-            // ==========================================
-            // ROHAN SHOWS PENDRIVE
-            // ==========================================
 
             case 6:
-                rohanNormal.SetActive(false);
-                rajTalking.SetActive(false);
+                if (rohanHoldingPendrive != null)
+                    rohanHoldingPendrive.SetActive(true);
 
-                rohanHoldingPendrive.SetActive(true);
-                rajNormal.SetActive(true);
+                if (rajNormal != null) rajNormal.SetActive(true);
 
                 dialogueText.text =
-                    "Look I have the GTA Fan Andreas in it";
+                    "Rohan: Look, I have GTA Fan Andreas in it!";
                 break;
-
-            // ==========================================
-            // RAJ HAPPY
-            // ==========================================
 
             case 7:
-                rohanHoldingPendrive.SetActive(false);
-                rajNormal.SetActive(false);
-
-                rohanNormal.SetActive(true);
-                rajHappy.SetActive(true);
+                if (rohanNormal != null) rohanNormal.SetActive(true);
+                if (rajHappy != null) rajHappy.SetActive(true);
 
                 dialogueText.text =
-                    "Whatttt????? Damnnss Thankss vroo letss install it here";
+                    "Raj: Whatttt???? Damnnn, thanksss vrooo! Let's install it here!";
                 break;
 
-            // ==========================================
-            // PENDRIVE INSERTING
-            // ==========================================
-
             case 8:
-                HideAllCharacters();
-
-                bedroomBG.SetActive(false);
-                pendriveInserting.SetActive(true);
+                if (bedroomBG != null) bedroomBG.SetActive(false);
+                if (pendriveInserting != null)
+                    pendriveInserting.SetActive(true);
 
                 dialogueText.text = "";
                 break;
 
-            // ==========================================
-            // GAME WORKING
-            // ==========================================
-
             case 9:
-                pendriveInserting.SetActive(false);
-                rajRohanHappy.SetActive(true);
+                if (pendriveInserting != null)
+                    pendriveInserting.SetActive(false);
+
+                if (rajRohanHappy != null)
+                    rajRohanHappy.SetActive(true);
 
                 dialogueText.text =
-                    "Damnn brooo!!! This game is actually workinggg...." +
-                    "Cant believe I have Gta Fan Andreas working on my laptop";
+                    "Raj: Damnn brooo!!! This game is actually workinggg....\n" +
+                    "Can't believe I have GTA Fan Andreas working on my laptop!";
                 break;
-
-            // ==========================================
-            // FRIEND REACTS
-            // ==========================================
 
             case 10:
                 dialogueText.text =
-                    "Ahh yesss damnn brooo its so niceee!!!!!!!!!!!!!!!!!!!";
+                    "Raj: Ahh yesss damnn brooo, it's so niceee!";
                 break;
-
-            // ==========================================
-            // FADE TO BLACK
-            // THEN TERRIFIED BACKGROUND
-            // ==========================================
 
             case 11:
                 StartCoroutine(FadeToTerrifiedScene());
                 break;
 
-            // ==========================================
-            // FRIEND REACTION
-            // ==========================================
-
             case 12:
                 dialogueText.text =
-                    "This didnt happened wid meee";
+                    "Rohan: This didn't happen to meee!";
                 break;
-
-            // ==========================================
-            // ROHAN REALIZES VIRUS
-            // ==========================================
 
             case 13:
                 dialogueText.text =
-                    "Ahhh ig my laptop is infected wid viruss ahhh !!!";
+                    "Raj: Ahhh, I think my laptop is infected with a virus!!!";
                 break;
 
-            // ==========================================
-            // END
-            // ==========================================
-
             case 14:
-                dialogueText.text = "";
+                dialogueText.text =
+                    "Raj: We need to investigate this virus! Click below to begin.";
+
+                if (startMissionButton != null)
+                    startMissionButton.SetActive(true);
+                break;
+
+            default:
+                Debug.Log("End of Chapter 2 Scene 4 dialogue.");
                 break;
         }
     }
 
-    // ==========================================
-    // FADE TO TERRIFIED SCENE
-    // ==========================================
-
-    IEnumerator FadeToTerrifiedScene()
+    // Connect this method to the Start Mission button.
+    public void StartVirusMission()
     {
-        // Make sure dialogue disappears during fade
-        dialogueText.text = "";
+        if (missionStarted || isLoadingScene)
+            return;
 
-        // Fade to black
-        yield return StartCoroutine(Fade(0f, 1f, 0.7f));
+        if (missionLauncher == null)
+        {
+            Debug.LogError(
+                "MissionLauncher is not assigned in the Inspector!");
+            return;
+        }
 
-        // Switch background
-        rajRohanHappy.SetActive(false);
-        rajRohanTerrified.SetActive(true);
+        missionStarted = true;
 
-        // Small pause while screen is black
-        yield return new WaitForSeconds(0.2f);
+        if (startMissionButton != null)
+            startMissionButton.SetActive(false);
 
-        // Show Aaiilaa dialogue
-        dialogueText.text =
-            "Aaiilaa!!! What is this!!! What is Happeing???";
-
-        // Fade back into scene
-        yield return StartCoroutine(Fade(1f, 0f, 0.7f));
+        missionLauncher.LaunchVirusMission();
     }
 
-    // ==========================================
-    // FADE FUNCTION
-    // ==========================================
-
-    IEnumerator Fade(float startAlpha, float endAlpha, float duration)
+    // Call this after the virus mission is completed successfully.
+    public void LoadNextScene()
     {
+        if (isLoadingScene)
+            return;
+
+        StartCoroutine(FadeToNextScene());
+    }
+
+    private IEnumerator FadeToNextScene()
+    {
+        isLoadingScene = true;
+
+        if (fadePanel != null)
+            fadePanel.SetActive(true);
+
+        if (fadeCanvasGroup != null)
+            fadeCanvasGroup.blocksRaycasts = true;
+
+        yield return StartCoroutine(
+            Fade(0f, 1f, fadeDuration)
+        );
+
+        // Verify that Scene 5 can be loaded.
+        if (Application.CanStreamedLevelBeLoaded(nextSceneName))
+        {
+            SceneManager.LoadScene(nextSceneName);
+        }
+        else
+        {
+            Debug.LogError(
+                "Cannot load scene: " + nextSceneName +
+                ". Check its name and add it to the active Build Profile."
+            );
+
+            isLoadingScene = false;
+
+            if (fadeCanvasGroup != null)
+            {
+                fadeCanvasGroup.alpha = 0f;
+                fadeCanvasGroup.blocksRaycasts = false;
+            }
+        }
+    }
+
+    private IEnumerator FadeToTerrifiedScene()
+    {
+        yield return StartCoroutine(
+            Fade(0f, 1f, fadeDuration)
+        );
+
+        if (rajRohanHappy != null)
+            rajRohanHappy.SetActive(false);
+
+        if (rajRohanTerrified != null)
+            rajRohanTerrified.SetActive(true);
+
+        yield return new WaitForSeconds(0.2f);
+
+        if (dialogueText != null)
+        {
+            dialogueText.text =
+                "Aaiilaa!!! What is this!!! What is happening???";
+        }
+
+        yield return StartCoroutine(
+            Fade(1f, 0f, fadeDuration)
+        );
+    }
+
+    private IEnumerator Fade(
+        float startAlpha,
+        float endAlpha,
+        float duration)
+    {
+        if (fadeCanvasGroup == null)
+            yield break;
+
         float elapsed = 0f;
+
+        fadeCanvasGroup.alpha = startAlpha;
 
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
 
-            float alpha = Mathf.Lerp(
+            fadeCanvasGroup.alpha = Mathf.Lerp(
                 startAlpha,
                 endAlpha,
-                elapsed / duration
+                Mathf.Clamp01(elapsed / duration)
             );
-
-            fadeCanvasGroup.alpha = alpha;
 
             yield return null;
         }
 
         fadeCanvasGroup.alpha = endAlpha;
+
+        if (endAlpha == 0f)
+            fadeCanvasGroup.blocksRaycasts = false;
     }
 
-    // ==========================================
-    // HIDE ALL CHARACTERS
-    // ==========================================
-
-    void HideAllCharacters()
+    private void HideAllCharacters()
     {
-        rohanNormal.SetActive(false);
-        rohanTalking.SetActive(false);
-        rohanHoldingPendrive.SetActive(false);
+        if (rohanNormal != null) rohanNormal.SetActive(false);
+        if (rohanTalking != null) rohanTalking.SetActive(false);
+        if (rohanHoldingPendrive != null)
+            rohanHoldingPendrive.SetActive(false);
 
-        rajNormal.SetActive(false);
-        rajTalking.SetActive(false);
-        rajHappy.SetActive(false);
+        if (rajNormal != null) rajNormal.SetActive(false);
+        if (rajTalking != null) rajTalking.SetActive(false);
+        if (rajHappy != null) rajHappy.SetActive(false);
     }
 }
