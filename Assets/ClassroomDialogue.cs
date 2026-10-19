@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class ClassroomDialogue : MonoBehaviour
 {
@@ -73,6 +75,38 @@ public class ClassroomDialogue : MonoBehaviour
     private bool postLessonStarted = false;
 
     // =========================
+    // NAVIGATION CONTROL
+    // =========================
+    private bool isTransitioning = false;
+
+    private Stack<SceneSnapshot> history =
+        new Stack<SceneSnapshot>();
+
+    private GameObject classroomBackground;
+
+    // =========================
+    // SCENE SNAPSHOT
+    // =========================
+    private class SceneSnapshot
+    {
+        public int dialogueIndex;
+        public bool friend1Arrived;
+
+        public bool teacherArrived;
+        public bool teacherLessonStarted;
+        public int teacherIndex;
+
+        public bool postLessonStarted;
+
+        public string dialogueText;
+
+        public GameObject[] objects;
+        public bool[] activeStates;
+
+        public float fadeAlpha;
+    }
+
+    // =========================
     // STUDENT DIALOGUES
     // =========================
     private string[] dialogues =
@@ -105,9 +139,7 @@ public class ClassroomDialogue : MonoBehaviour
 
         "Yeahh.. Sure Friend2",
 
-        // =========================
         // POST LECTURE
-        // =========================
 
         "Uhhh… Finally the lecture is over ahhh….I was not at all attentive in the lecture I need a nap tbh",
 
@@ -205,14 +237,21 @@ public class ClassroomDialogue : MonoBehaviour
     // =========================
     private void Start()
     {
+        classroomBackground = GameObject.Find("classroom_0");
+
         dialogueText.text = "";
 
         // Fade
         fadePanel.SetActive(true);
 
-        Color fadeColor = fadePanel.GetComponent<UnityEngine.UI.Image>().color;
-        fadeColor.a = 0f;
-        fadePanel.GetComponent<UnityEngine.UI.Image>().color = fadeColor;
+        Image fadeImage = fadePanel.GetComponent<Image>();
+
+        if (fadeImage != null)
+        {
+            Color fadeColor = fadeImage.color;
+            fadeColor.a = 0f;
+            fadeImage.color = fadeColor;
+        }
 
         // Rohan
         mainStanding.SetActive(true);
@@ -250,6 +289,9 @@ public class ClassroomDialogue : MonoBehaviour
         teacherIndex = 0;
 
         postLessonStarted = false;
+        isTransitioning = false;
+
+        history.Clear();
     }
 
     // =========================
@@ -257,9 +299,136 @@ public class ClassroomDialogue : MonoBehaviour
     // =========================
     private void Update()
     {
+        // Prevent navigation during fade transition
+        if (isTransitioning)
+            return;
+
+        // E KEY - FORWARD
         if (Input.GetKeyDown(KeyCode.E))
         {
+            SaveSnapshot();
             ShowNextDialogue();
+        }
+
+        // Q KEY - BACKWARD
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            GoBack();
+        }
+    }
+
+    // =========================
+    // SAVE CURRENT SCENE STATE
+    // =========================
+    private void SaveSnapshot()
+    {
+        SceneSnapshot snapshot = new SceneSnapshot();
+
+        snapshot.dialogueIndex = dialogueIndex;
+        snapshot.friend1Arrived = friend1Arrived;
+
+        snapshot.teacherArrived = teacherArrived;
+        snapshot.teacherLessonStarted = teacherLessonStarted;
+        snapshot.teacherIndex = teacherIndex;
+
+        snapshot.postLessonStarted = postLessonStarted;
+
+        snapshot.dialogueText = dialogueText.text;
+
+        snapshot.objects = new GameObject[]
+        {
+            frd2Standing,
+            frd2Talking,
+
+            frd1Arriving,
+            frd1Standing,
+            frd1Talking,
+
+            mainStanding,
+            mainTalking,
+
+            teacherArriving,
+            teacherStanding,
+            teacherTalking,
+
+            greenboard,
+            greenboardMalware,
+            greenboardExample,
+            greenboardVirus,
+            greenboardSafety,
+
+            corridor,
+            fadePanel,
+            classroomBackground
+        };
+
+        snapshot.activeStates =
+            new bool[snapshot.objects.Length];
+
+        for (int i = 0; i < snapshot.objects.Length; i++)
+        {
+            if (snapshot.objects[i] != null)
+            {
+                snapshot.activeStates[i] =
+                    snapshot.objects[i].activeSelf;
+            }
+        }
+
+        Image fadeImage = fadePanel.GetComponent<Image>();
+
+        snapshot.fadeAlpha = fadeImage != null
+            ? fadeImage.color.a
+            : 0f;
+
+        history.Push(snapshot);
+    }
+
+    // =========================
+    // BACKWARD NAVIGATION
+    // =========================
+    private void GoBack()
+    {
+        if (history.Count == 0)
+            return;
+
+        StopAllCoroutines();
+
+        isTransitioning = false;
+
+        SceneSnapshot snapshot = history.Pop();
+
+        // Restore indices and flags
+        dialogueIndex = snapshot.dialogueIndex;
+        friend1Arrived = snapshot.friend1Arrived;
+
+        teacherArrived = snapshot.teacherArrived;
+        teacherLessonStarted = snapshot.teacherLessonStarted;
+        teacherIndex = snapshot.teacherIndex;
+
+        postLessonStarted = snapshot.postLessonStarted;
+
+        // Restore dialogue text
+        dialogueText.text = snapshot.dialogueText;
+
+        // Restore character, board, and background states
+        for (int i = 0; i < snapshot.objects.Length; i++)
+        {
+            if (snapshot.objects[i] != null)
+            {
+                snapshot.objects[i].SetActive(
+                    snapshot.activeStates[i]
+                );
+            }
+        }
+
+        // Restore fade transparency
+        Image fadeImage = fadePanel.GetComponent<Image>();
+
+        if (fadeImage != null)
+        {
+            Color color = fadeImage.color;
+            color.a = snapshot.fadeAlpha;
+            fadeImage.color = color;
         }
     }
 
@@ -268,10 +437,7 @@ public class ClassroomDialogue : MonoBehaviour
     // =========================
     private void ShowNextDialogue()
     {
-        // =====================================
         // FRIEND 1 ARRIVAL
-        // =====================================
-
         if (dialogueIndex == 2 && !friend1Arrived)
         {
             dialogueText.text = "";
@@ -292,10 +458,7 @@ public class ClassroomDialogue : MonoBehaviour
             return;
         }
 
-        // =====================================
         // FRIEND 1 FIRST DIALOGUE
-        // =====================================
-
         if (dialogueIndex == 2 && friend1Arrived)
         {
             frd1Arriving.SetActive(false);
@@ -309,20 +472,16 @@ public class ClassroomDialogue : MonoBehaviour
             return;
         }
 
-        // =====================================
         // STUDENT DIALOGUE FINISHED
-        // =====================================
-
-        if (dialogueIndex >= 14 && !teacherArrived && !postLessonStarted)
+        if (dialogueIndex >= 14 &&
+            !teacherArrived &&
+            !postLessonStarted)
         {
             StartTeacherSequence();
             return;
         }
 
-        // =====================================
         // POST LESSON DIALOGUE
-        // =====================================
-
         if (postLessonStarted)
         {
             if (dialogueIndex < dialogues.Length)
@@ -339,10 +498,7 @@ public class ClassroomDialogue : MonoBehaviour
             return;
         }
 
-        // =====================================
         // NORMAL STUDENT DIALOGUE
-        // =====================================
-
         if (dialogueIndex < 14)
         {
             dialogueText.text = dialogues[dialogueIndex];
@@ -354,10 +510,7 @@ public class ClassroomDialogue : MonoBehaviour
             return;
         }
 
-        // =====================================
         // TEACHER SEQUENCE
-        // =====================================
-
         StartTeacherSequence();
     }
 
@@ -366,10 +519,7 @@ public class ClassroomDialogue : MonoBehaviour
     // =========================
     private void StartTeacherSequence()
     {
-        // =====================================
-        // 1ST E — TEACHER ARRIVES
-        // =====================================
-
+        // TEACHER ARRIVES
         if (!teacherArrived)
         {
             dialogueText.text = "";
@@ -384,10 +534,7 @@ public class ClassroomDialogue : MonoBehaviour
             return;
         }
 
-        // =====================================
-        // 2ND E — TEACHER STANDS
-        // =====================================
-
+        // TEACHER STANDS
         if (!teacherLessonStarted)
         {
             dialogueText.text = "";
@@ -406,10 +553,7 @@ public class ClassroomDialogue : MonoBehaviour
             return;
         }
 
-        // =====================================
         // TEACHER LESSON
-        // =====================================
-
         if (teacherIndex < teacherDialogues.Length)
         {
             dialogueText.text = teacherDialogues[teacherIndex];
@@ -421,14 +565,11 @@ public class ClassroomDialogue : MonoBehaviour
             return;
         }
 
-        // =====================================
         // ATTENDANCE FINISHED
-        // =====================================
-
         if (!postLessonStarted)
         {
+            isTransitioning = true;
             StartCoroutine(FadeToPostLesson());
-            return;
         }
     }
 
@@ -437,14 +578,28 @@ public class ClassroomDialogue : MonoBehaviour
     // =========================
     private IEnumerator FadeToPostLesson()
     {
-        UnityEngine.UI.Image fadeImage =
-            fadePanel.GetComponent<UnityEngine.UI.Image>();
+        Image fadeImage = fadePanel.GetComponent<Image>();
+
+        if (fadeImage == null)
+        {
+            Debug.LogError("Fade Panel is missing its Image component!");
+
+            isTransitioning = false;
+
+            yield break;
+        }
 
         // FADE IN TO BLACK
-        for (float alpha = 0f; alpha <= 1f; alpha += Time.deltaTime * 2f)
+        while (fadeImage.color.a < 1f)
         {
             Color color = fadeImage.color;
-            color.a = alpha;
+
+            color.a = Mathf.MoveTowards(
+                color.a,
+                1f,
+                Time.deltaTime * 2f
+            );
+
             fadeImage.color = color;
 
             yield return null;
@@ -453,15 +608,12 @@ public class ClassroomDialogue : MonoBehaviour
         // Hold black screen
         yield return new WaitForSeconds(0.5f);
 
-        // =====================================
-        // REMOVE TEACHER AND CLASSROOM
-        // =====================================
-
+        // REMOVE TEACHER
         teacherArriving.SetActive(false);
         teacherStanding.SetActive(false);
         teacherTalking.SetActive(false);
 
-        // Hide all classroom boards
+        // Hide classroom boards
         greenboard.SetActive(false);
         greenboardMalware.SetActive(false);
         greenboardExample.SetActive(false);
@@ -469,23 +621,15 @@ public class ClassroomDialogue : MonoBehaviour
         greenboardSafety.SetActive(false);
 
         // Hide classroom background
-        GameObject classroomBackground = GameObject.Find("classroom_0");
-
         if (classroomBackground != null)
         {
             classroomBackground.SetActive(false);
         }
 
-        // =====================================
         // SHOW CORRIDOR
-        // =====================================
-
         corridor.SetActive(true);
 
-        // =====================================
         // BRING STUDENTS BACK
-        // =====================================
-
         mainStanding.SetActive(true);
         mainTalking.SetActive(false);
 
@@ -496,34 +640,34 @@ public class ClassroomDialogue : MonoBehaviour
         frd2Standing.SetActive(true);
         frd2Talking.SetActive(false);
 
-        // Clear dialogue
         dialogueText.text = "";
 
-        // Start post lesson
         postLessonStarted = true;
 
-        // =====================================
         // FADE OUT FROM BLACK
-        // =====================================
-
-        for (float alpha = 1f; alpha >= 0f; alpha -= Time.deltaTime * 2f)
+        while (fadeImage.color.a > 0f)
         {
             Color color = fadeImage.color;
-            color.a = alpha;
+
+            color.a = Mathf.MoveTowards(
+                color.a,
+                0f,
+                Time.deltaTime * 2f
+            );
+
             fadeImage.color = color;
 
             yield return null;
         }
 
-        // =====================================
         // FIRST POST-LECTURE DIALOGUE
-        // =====================================
-
         dialogueText.text = dialogues[dialogueIndex];
 
         SetSpeaker(speakers[dialogueIndex]);
 
         dialogueIndex++;
+
+        isTransitioning = false;
     }
 
     // =========================

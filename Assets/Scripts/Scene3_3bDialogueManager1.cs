@@ -317,17 +317,29 @@ public class LabEntranceDialogueManagera : MonoBehaviour
 
     void Update()
     {
+        // E = Next dialogue
         if (Input.GetKeyDown(KeyCode.E))
         {
-            dialogueIndex++;
-
-            if (dialogueIndex < dialogues.Length)
+            if (dialogueIndex < dialogues.Length - 1)
             {
+                dialogueIndex++;
                 UpdateDialogue();
             }
             else
             {
                 Debug.Log("Lab Entrance Scene Finished");
+            }
+        }
+
+        // Q = Previous dialogue
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            // This scene begins at dialogue index 24.
+            // Do not move back into the previous scene's dialogue.
+            if (dialogueIndex > 24)
+            {
+                dialogueIndex--;
+                UpdateDialogue();
             }
         }
     }

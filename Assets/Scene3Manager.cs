@@ -18,6 +18,7 @@ public class Scene3Manager : MonoBehaviour
     public GameObject fadePanel;
 
     private int currentStep = 0;
+    private bool isFading = false;
 
     private void Start()
     {
@@ -25,24 +26,71 @@ public class Scene3Manager : MonoBehaviour
 
         fadePanel.SetActive(false);
 
+        CanvasGroup canvasGroup = fadePanel.GetComponent<CanvasGroup>();
+
+        if (canvasGroup != null)
+            canvasGroup.alpha = 0f;
+
         dialogueText.text =
             "<i>Rohan is working on his laptop searching for the newly launched game the GTA Fan Andreas… Since the game is newly launched and a high end game it is quite expensive Rohan cant purchase the game so he is looking for a cracked version of the game for him so that he can download and play the game for free.</i>";
     }
 
     private void Update()
     {
+        // Prevent navigation during fade animation
+        if (isFading)
+            return;
+
+        // E KEY - FORWARD
         if (Input.GetKeyDown(KeyCode.E))
         {
             NextStep();
+        }
+
+        // Q KEY - BACKWARD
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            PreviousStep();
         }
     }
 
     private void NextStep()
     {
-        currentStep++;
+        if (currentStep < 6)
+        {
+            currentStep++;
+        }
+        else
+        {
+            StartCoroutine(FadeToBlack());
+            return;
+        }
 
+        UpdateScene();
+    }
+
+    private void PreviousStep()
+    {
+        if (currentStep > 0)
+        {
+            currentStep--;
+            UpdateScene();
+        }
+    }
+
+    private void UpdateScene()
+    {
         switch (currentStep)
         {
+            case 0:
+
+                ShowBackground(rohanUsingLaptop);
+
+                dialogueText.text =
+                    "<i>Rohan is working on his laptop searching for the newly launched game the GTA Fan Andreas… Since the game is newly launched and a high end game it is quite expensive Rohan cant purchase the game so he is looking for a cracked version of the game for him so that he can download and play the game for free.</i>";
+
+                break;
+
             case 1:
 
                 ShowBackground(rohanTryingToFindGame);
@@ -51,7 +99,6 @@ public class Scene3Manager : MonoBehaviour
                     "Rohan: Ahh damnn this game is very difficult to find dang it.. I have nearly searched all websites all are selling the game one one is giving it for free….. Hang on a second this link looks interesting";
 
                 break;
-
 
             case 2:
 
@@ -62,7 +109,6 @@ public class Scene3Manager : MonoBehaviour
 
                 break;
 
-
             case 3:
 
                 ShowBackground(rohanFoundTheGame);
@@ -71,7 +117,6 @@ public class Scene3Manager : MonoBehaviour
                     "Rohan: Ganpati Bappa Moryaaa!!! Hope it works\nYayyyyy the game is working.. Finally I have the latest and the best game in the world Gta Fan Andreas";
 
                 break;
-
 
             case 4:
 
@@ -82,7 +127,6 @@ public class Scene3Manager : MonoBehaviour
 
                 break;
 
-
             case 5:
 
                 ShowBackground(rohanTryingToFindGame);
@@ -92,20 +136,12 @@ public class Scene3Manager : MonoBehaviour
 
                 break;
 
-
             case 6:
 
                 ShowBackground(rohanInsertingPendrive);
 
                 dialogueText.text =
                     "<i>Rohan puts the game files and folder into a pendrive and goes to Raj's home.</i>";
-
-                break;
-
-
-            default:
-
-                StartCoroutine(FadeToBlack());
 
                 break;
         }
@@ -124,6 +160,8 @@ public class Scene3Manager : MonoBehaviour
 
     private IEnumerator FadeToBlack()
     {
+        isFading = true;
+
         fadePanel.SetActive(true);
 
         CanvasGroup canvasGroup = fadePanel.GetComponent<CanvasGroup>();
@@ -141,10 +179,18 @@ public class Scene3Manager : MonoBehaviour
         while (time < duration)
         {
             time += Time.deltaTime;
-            canvasGroup.alpha = Mathf.Lerp(0f, 1f, time / duration);
+
+            canvasGroup.alpha = Mathf.Lerp(
+                0f,
+                1f,
+                time / duration
+            );
+
             yield return null;
         }
 
         canvasGroup.alpha = 1f;
+
+        isFading = false;
     }
 }

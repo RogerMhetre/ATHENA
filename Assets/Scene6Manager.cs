@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using System.Collections;
+using System.Collections.Generic;
 
 public class Scene6Manager : MonoBehaviour
 {
@@ -47,6 +48,23 @@ public class Scene6Manager : MonoBehaviour
     // 2 = Teaching2
     // 3 = Teaching3
     private int teachingIndex = 0;
+
+    private bool isTransitioning = false;
+
+    private class SceneSnapshot
+    {
+        public int dialogueIndex;
+        public int teachingIndex;
+        public bool dialogueFinished;
+        public bool teachingStarted;
+        public string dialogueText;
+        public bool dialogueBoxActive;
+        public float fadeAlpha;
+        public bool[] activeStates;
+    }
+
+    private Stack<SceneSnapshot> history = new Stack<SceneSnapshot>();
+    private GameObject[] sceneObjects;
 
 
     // =========================================================
@@ -135,6 +153,28 @@ public class Scene6Manager : MonoBehaviour
         teachingStarted = false;
 
         teachingIndex = 0;
+        isTransitioning = false;
+        history.Clear();
+
+        sceneObjects = new GameObject[]
+        {
+            dialogueBox,
+            collegeLab,
+            athenaTeaching,
+            athenaTeaching1,
+            athenaTeaching2,
+            athenaTeaching3,
+            rajStanding,
+            rajTalking,
+            rohanStanding,
+            rohanTalking,
+            rohanShocked,
+            simranStanding,
+            simranTalking,
+            simranShocked,
+            athenaNormal,
+            athenaTalking
+        };
 
         ShowDialogue();
     }
@@ -146,37 +186,87 @@ public class Scene6Manager : MonoBehaviour
 
     private void Update()
     {
+        if (isTransitioning)
+            return;
+
         if (Input.GetKeyDown(KeyCode.E))
         {
-            // -------------------------------------------------
-            // FIRST HALF - CHARACTER DIALOGUE
-            // -------------------------------------------------
+            SaveSnapshot();
 
+            // FIRST HALF - CHARACTER DIALOGUE
             if (!dialogueFinished)
             {
                 NextDialogue();
             }
-
-            // -------------------------------------------------
             // SECOND HALF - TEACHING BACKGROUNDS
-            // -------------------------------------------------
-
             else if (!teachingStarted)
             {
                 StartCoroutine(StartTeaching());
             }
-
-            // -------------------------------------------------
             // TEACHING SLIDES
-            // -------------------------------------------------
-
             else
             {
                 NextTeachingSlide();
             }
         }
+
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            PreviousStep();
+        }
     }
 
+    private void SaveSnapshot()
+    {
+        CanvasGroup fadeGroup = fadePanel.GetComponent<CanvasGroup>();
+
+        SceneSnapshot snapshot = new SceneSnapshot();
+        snapshot.dialogueIndex = dialogueIndex;
+        snapshot.teachingIndex = teachingIndex;
+        snapshot.dialogueFinished = dialogueFinished;
+        snapshot.teachingStarted = teachingStarted;
+        snapshot.dialogueText = dialogueText.text;
+        snapshot.dialogueBoxActive = dialogueBox.activeSelf;
+        snapshot.fadeAlpha = fadeGroup != null ? fadeGroup.alpha : 0f;
+        snapshot.activeStates = new bool[sceneObjects.Length];
+
+        for (int i = 0; i < sceneObjects.Length; i++)
+        {
+            snapshot.activeStates[i] = sceneObjects[i] != null && sceneObjects[i].activeSelf;
+        }
+
+        history.Push(snapshot);
+    }
+
+    private void PreviousStep()
+    {
+        if (history.Count == 0)
+            return;
+
+        StopAllCoroutines();
+        isTransitioning = false;
+
+        SceneSnapshot snapshot = history.Pop();
+
+        dialogueIndex = snapshot.dialogueIndex;
+        teachingIndex = snapshot.teachingIndex;
+        dialogueFinished = snapshot.dialogueFinished;
+        teachingStarted = snapshot.teachingStarted;
+        dialogueText.text = snapshot.dialogueText;
+        dialogueBox.SetActive(snapshot.dialogueBoxActive);
+
+        for (int i = 0; i < sceneObjects.Length; i++)
+        {
+            if (sceneObjects[i] != null)
+                sceneObjects[i].SetActive(snapshot.activeStates[i]);
+        }
+
+        CanvasGroup fadeGroup = fadePanel.GetComponent<CanvasGroup>();
+        if (fadeGroup == null)
+            fadeGroup = fadePanel.AddComponent<CanvasGroup>();
+
+        fadeGroup.alpha = snapshot.fadeAlpha;
+    }
 
     // =========================================================
     // SHOW DIALOGUE
@@ -465,6 +555,7 @@ public class Scene6Manager : MonoBehaviour
 
     private IEnumerator StartTeaching()
     {
+        isTransitioning = true;
         teachingStarted = true;
 
         teachingIndex = 0;
@@ -519,6 +610,7 @@ public class Scene6Manager : MonoBehaviour
         // -----------------------------------------------------
 
         yield return StartCoroutine(Fade(0f));
+        isTransitioning = false;
     }
 
 
@@ -587,11 +679,12 @@ public class Scene6Manager : MonoBehaviour
 
     private IEnumerator EndScene()
     {
+        isTransitioning = true;
         // Fade to black after final teaching slide
         yield return StartCoroutine(Fade(1f));
 
-        // Keep final screen black
-        yield return null;
+        // Keep final screen black, but allow Q to return to the previous step.
+        isTransitioning = false;
     }
 
 

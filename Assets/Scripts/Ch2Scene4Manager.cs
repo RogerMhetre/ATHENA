@@ -73,12 +73,41 @@ public class Ch2Scene4Manager : MonoBehaviour
         dialogueText.text = "Namaste Aunty!! Is user home ?";
     }
 
-    void Update()
-    {
+    void Update(){
         if (Input.GetKeyDown(KeyCode.E))
         {
             NextDialogue();
         }
+
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            PreviousDialogue();
+        }
+    }
+
+    void PreviousDialogue(){
+        if (dialogueIndex <= 0)
+            return;
+
+        StopAllCoroutines();
+
+        dialogueIndex--;
+
+        // Reset the fade panel
+        fadeCanvasGroup.alpha = 0f;
+
+        // Reset all backgrounds
+        scene4BG.SetActive(false);
+        bedroomBG.SetActive(false);
+        pendriveInserting.SetActive(false);
+        rajRohanHappy.SetActive(false);
+        rajRohanTerrified.SetActive(false);
+
+        // Reset all character sprites
+        HideAllCharacters();
+
+        // Restore the correct dialogue and scene
+        RestoreDialogue();
     }
 
     void NextDialogue()
@@ -244,6 +273,118 @@ public class Ch2Scene4Manager : MonoBehaviour
             // ==========================================
 
             case 14:
+                dialogueText.text = "";
+                break;
+        }
+    }
+    // ==========================================
+    // RESTORE DIALOGUE FOR BACKWARD NAVIGATION
+    // ==========================================
+
+    void RestoreDialogue()
+    {
+        // Hide all characters
+        HideAllCharacters();
+
+        // Reset backgrounds
+        scene4BG.SetActive(false);
+        bedroomBG.SetActive(false);
+        pendriveInserting.SetActive(false);
+        rajRohanHappy.SetActive(false);
+        rajRohanTerrified.SetActive(false);
+
+        switch (dialogueIndex)
+        {
+            case 0:
+                scene4BG.SetActive(true);
+                dialogueText.text = "Namaste Aunty!! Is user home ?";
+                break;
+
+            case 1:
+                scene4BG.SetActive(true);
+                dialogueText.text =
+                    "Namaste Betaa!! User is in his room go and meet him";
+                break;
+
+            case 2:
+                scene4BG.SetActive(true);
+                dialogueText.text = "Sure Aunty....Thank you";
+                break;
+
+            case 3:
+                bedroomBG.SetActive(true);
+                rohanNormal.SetActive(true);
+                rajNormal.SetActive(true);
+                dialogueText.text = "";
+                break;
+
+            case 4:
+                bedroomBG.SetActive(true);
+                rohanTalking.SetActive(true);
+                rajNormal.SetActive(true);
+                dialogueText.text =
+                    "Heyyy broooo look what I broughtttt for youuuu";
+                break;
+
+            case 5:
+                bedroomBG.SetActive(true);
+                rohanNormal.SetActive(true);
+                rajTalking.SetActive(true);
+                dialogueText.text = "Ohh damnnn surprise???? Show";
+                break;
+
+            case 6:
+                bedroomBG.SetActive(true);
+                rohanHoldingPendrive.SetActive(true);
+                rajNormal.SetActive(true);
+                dialogueText.text = "Look I have the GTA Fan Andreas in it";
+                break;
+
+            case 7:
+                bedroomBG.SetActive(true);
+                rohanNormal.SetActive(true);
+                rajHappy.SetActive(true);
+                dialogueText.text =
+                    "Whatttt????? Damnnss Thankss vroo letss install it here";
+                break;
+
+            case 8:
+                pendriveInserting.SetActive(true);
+                dialogueText.text = "";
+                break;
+
+            case 9:
+                rajRohanHappy.SetActive(true);
+                dialogueText.text =
+                    "Damnn brooo!!! This game is actually workinggg...." +
+                    "Cant believe I have Gta Fan Andreas working on my laptop";
+                break;
+
+            case 10:
+                rajRohanHappy.SetActive(true);
+                dialogueText.text =
+                    "Ahh yesss damnn brooo its so niceee!!!!!!!!!!!!!!!!!!!";
+                break;
+
+            case 11:
+                rajRohanTerrified.SetActive(true);
+                dialogueText.text =
+                    "Aaiilaa!!! What is this!!! What is Happeing???";
+                break;
+
+            case 12:
+                rajRohanTerrified.SetActive(true);
+                dialogueText.text = "This didnt happened wid meee";
+                break;
+
+            case 13:
+                rajRohanTerrified.SetActive(true);
+                dialogueText.text =
+                    "Ahhh ig my laptop is infected wid viruss ahhh !!!";
+                break;
+
+            case 14:
+                rajRohanTerrified.SetActive(true);
                 dialogueText.text = "";
                 break;
         }

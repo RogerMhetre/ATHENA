@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using System.Collections.Generic;
 
 public class PhishingSceneDialogueManager : MonoBehaviour
 {
@@ -29,6 +30,16 @@ public class PhishingSceneDialogueManager : MonoBehaviour
     public GameObject fakeInstagramMessage;
 
     private int dialogueIndex = 0;
+
+    private class SceneSnapshot
+    {
+        public int dialogueIndex;
+        public string dialogueText;
+        public bool[] activeStates;
+    }
+
+    private Stack<SceneSnapshot> history = new Stack<SceneSnapshot>();
+    private GameObject[] sceneObjects;
 
     string[] dialogues =
     {
@@ -183,23 +194,86 @@ public class PhishingSceneDialogueManager : MonoBehaviour
 
     void Start()
     {
+        sceneObjects = new GameObject[]
+        {
+            mainNormal,
+            mainTalking,
+            mainSuspecious,
+            rohanNormal,
+            rohanTalkingNormal,
+            rohanSerious,
+            rohanSeriousStand,
+            simranNormal,
+            simranNormalTalking,
+            simranShocked,
+            simranSeriousTalk,
+            simranSerious,
+            fakeInstagramMessage
+        };
+
+        dialogueIndex = 0;
+        history.Clear();
         UpdateDialogue();
     }
 
 
     void Update()
     {
+        // E = Next dialogue
         if (Input.GetKeyDown(KeyCode.E))
         {
-            dialogueIndex++;
-
-            if (dialogueIndex < dialogues.Length)
+            if (dialogueIndex < dialogues.Length - 1)
             {
+                SaveSnapshot();
+                dialogueIndex++;
                 UpdateDialogue();
             }
             else
             {
                 Debug.Log("Phishing Scene Finished");
+            }
+        }
+
+        // Q = Previous dialogue
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            PreviousDialogue();
+        }
+    }
+
+
+    void SaveSnapshot()
+    {
+        SceneSnapshot snapshot = new SceneSnapshot();
+
+        snapshot.dialogueIndex = dialogueIndex;
+        snapshot.dialogueText = dialogueText.text;
+        snapshot.activeStates = new bool[sceneObjects.Length];
+
+        for (int i = 0; i < sceneObjects.Length; i++)
+        {
+            snapshot.activeStates[i] = sceneObjects[i] != null && sceneObjects[i].activeSelf;
+        }
+
+        history.Push(snapshot);
+    }
+
+
+    void PreviousDialogue()
+    {
+        if (history.Count == 0)
+            return;
+
+        SceneSnapshot snapshot = history.Pop();
+
+        dialogueIndex = snapshot.dialogueIndex;
+        dialogueText.text = snapshot.dialogueText;
+
+        for (int i = 0; i < sceneObjects.Length; i++)
+        {
+            if (sceneObjects[i] != null)
+            {
+                sceneObjects[i].SetActive(snapshot.activeStates[i]);
             }
         }
     }

@@ -60,19 +60,38 @@ public class Scene4DialogueManager : MonoBehaviour
 
     void Update()
     {
+        // E KEY - FORWARD
         if (Input.GetKeyDown(KeyCode.E))
         {
-            dialogueIndex++;
+            NextDialogue();
+        }
 
-            if (dialogueIndex < dialogues.Length)
-            {
-                UpdateDialogue();
-            }
-            else
-            {
-                Debug.Log("Scene Finished");
-                // Load next scene here later
-            }
+        // Q KEY - BACKWARD
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            PreviousDialogue();
+        }
+    }
+
+    void NextDialogue()
+    {
+        if (dialogueIndex < dialogues.Length - 1)
+        {
+            dialogueIndex++;
+            UpdateDialogue();
+        }
+        else
+        {
+            Debug.Log("Scene Finished");
+        }
+    }
+
+    void PreviousDialogue()
+    {
+        if (dialogueIndex > 0)
+        {
+            dialogueIndex--;
+            UpdateDialogue();
         }
     }
 

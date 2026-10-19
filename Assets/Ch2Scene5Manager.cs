@@ -30,6 +30,24 @@ public class Ch2Scene5Manager : MonoBehaviour
 
     private int dialogueIndex = 0;
     private CanvasGroup fadeCanvasGroup;
+    private bool isFading = false;
+
+    // =========================
+    // NAVIGATION HISTORY
+    // =========================
+
+    private class SceneSnapshot
+    {
+        public int dialogueIndex;
+        public string dialogueText;
+        public bool[] activeStates;
+        public float fadeAlpha;
+    }
+
+    private System.Collections.Generic.Stack<SceneSnapshot> history =
+        new System.Collections.Generic.Stack<SceneSnapshot>();
+
+    private GameObject[] sceneObjects;
 
     void Start()
     {
@@ -80,15 +98,106 @@ public class Ch2Scene5Manager : MonoBehaviour
 
         dialogueText.text =
             "Ahhh!!! This Java Practical is so boring";
+
+        // ==========================================
+        // REGISTER OBJECTS FOR NAVIGATION HISTORY
+        // ==========================================
+
+        sceneObjects = new GameObject[]
+        {
+            scene5BG,
+            onePCDisconnected,
+            allPCDisconnected,
+
+            rohanNormal,
+            rohanTalking,
+            rohanSurprised,
+
+            rajNormal,
+            rajTalking,
+            rajSurprised,
+
+            simranNormal,
+            simranTalking,
+            simranSurprised
+        };
     }
 
     void Update()
     {
+        // Prevent navigation while the fade animation is running
+        if (isFading)
+            return;
+
+        // E KEY - FORWARD
         if (Input.GetKeyDown(KeyCode.E))
         {
+            SaveSnapshot();
             NextDialogue();
         }
+
+        // Q KEY - BACKWARD
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            PreviousDialogue();
+        }
     }
+
+    // ==========================================
+    // SAVE CURRENT SCENE STATE
+    // ==========================================
+
+    void SaveSnapshot()
+    {
+        SceneSnapshot snapshot = new SceneSnapshot();
+
+        snapshot.dialogueIndex = dialogueIndex;
+        snapshot.dialogueText = dialogueText.text;
+
+        snapshot.activeStates = new bool[sceneObjects.Length];
+
+        for (int i = 0; i < sceneObjects.Length; i++)
+        {
+            snapshot.activeStates[i] = sceneObjects[i].activeSelf;
+        }
+
+        snapshot.fadeAlpha = fadeCanvasGroup.alpha;
+
+        history.Push(snapshot);
+    }
+
+    // ==========================================
+    // BACKWARD NAVIGATION
+    // ==========================================
+
+    void PreviousDialogue()
+    {
+        if (history.Count == 0)
+            return;
+
+        // Stop any running animation
+        StopAllCoroutines();
+
+        isFading = false;
+
+        // Restore the previous scene state
+        SceneSnapshot snapshot = history.Pop();
+
+        dialogueIndex = snapshot.dialogueIndex;
+        dialogueText.text = snapshot.dialogueText;
+
+        for (int i = 0; i < sceneObjects.Length; i++)
+        {
+            sceneObjects[i].SetActive(snapshot.activeStates[i]);
+        }
+
+        // Restore fade transparency
+        fadeCanvasGroup.alpha = snapshot.fadeAlpha;
+    }
+
+    // ==========================================
+    // NEXT DIALOGUE
+    // ==========================================
 
     void NextDialogue()
     {
@@ -116,7 +225,6 @@ public class Ch2Scene5Manager : MonoBehaviour
 
                 break;
 
-
             // ==========================================
             // ROHAN
             // ==========================================
@@ -137,7 +245,6 @@ public class Ch2Scene5Manager : MonoBehaviour
 
                 break;
 
-
             // ==========================================
             // RAJ
             // ==========================================
@@ -154,7 +261,6 @@ public class Ch2Scene5Manager : MonoBehaviour
                     "Yep Broo";
 
                 break;
-
 
             // ==========================================
             // SIMRAN
@@ -173,7 +279,6 @@ public class Ch2Scene5Manager : MonoBehaviour
 
                 break;
 
-
             // ==========================================
             // ROHAN
             // ==========================================
@@ -190,7 +295,6 @@ public class Ch2Scene5Manager : MonoBehaviour
                     "Ahh but today the computers are pretty slow arent they?";
 
                 break;
-
 
             // ==========================================
             // SIMRAN
@@ -209,7 +313,6 @@ public class Ch2Scene5Manager : MonoBehaviour
 
                 break;
 
-
             // ==========================================
             // ONE PC DISCONNECTED
             // BACKGROUND ONLY
@@ -227,7 +330,6 @@ public class Ch2Scene5Manager : MonoBehaviour
                     "<i>(One PC got disconnected)</i>";
 
                 break;
-
 
             // ==========================================
             // ROHAN APPEARS
@@ -257,7 +359,6 @@ public class Ch2Scene5Manager : MonoBehaviour
 
                 break;
 
-
             // ==========================================
             // ALL PCs DISCONNECTED
             // BACKGROUND ONLY
@@ -275,7 +376,6 @@ public class Ch2Scene5Manager : MonoBehaviour
                     "<i>(All the PCs got disconnected)</i>";
 
                 break;
-
 
             // ==========================================
             // SIMRAN APPEARS
@@ -305,7 +405,6 @@ public class Ch2Scene5Manager : MonoBehaviour
 
                 break;
 
-
             // ==========================================
             // RAJ REACTS
             // ==========================================
@@ -332,7 +431,6 @@ public class Ch2Scene5Manager : MonoBehaviour
 
                 break;
 
-
             // ==========================================
             // FINAL REALIZATION
             // ==========================================
@@ -343,7 +441,6 @@ public class Ch2Scene5Manager : MonoBehaviour
                     "Something is spreading through the college network...";
 
                 break;
-
 
             // ==========================================
             // FINAL REALIZATION 2
@@ -356,7 +453,6 @@ public class Ch2Scene5Manager : MonoBehaviour
 
                 break;
 
-
             // ==========================================
             // FINAL FADE
             // ==========================================
@@ -368,7 +464,6 @@ public class Ch2Scene5Manager : MonoBehaviour
                 break;
         }
     }
-
 
     // ==========================================
     // HIDE ALL CHARACTERS
@@ -392,13 +487,14 @@ public class Ch2Scene5Manager : MonoBehaviour
         simranSurprised.SetActive(false);
     }
 
-
     // ==========================================
     // FINAL FADE OUT
     // ==========================================
 
     IEnumerator FadeOutAtEnd()
     {
+        isFading = true;
+
         // Remove dialogue
         dialogueText.text = "";
 
@@ -407,8 +503,9 @@ public class Ch2Scene5Manager : MonoBehaviour
 
         // Keep screen black
         fadeCanvasGroup.alpha = 1f;
-    }
 
+        isFading = false;
+    }
 
     // ==========================================
     // FADE FUNCTION

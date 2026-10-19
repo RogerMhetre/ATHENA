@@ -128,18 +128,29 @@ public class LabEntranceDialogueManager : MonoBehaviour
 
     void Update()
     {
+        // E = Next dialogue
         if (Input.GetKeyDown(KeyCode.E))
         {
-            dialogueIndex++;
-
-            if (dialogueIndex < dialogues.Length)
+            if (dialogueIndex < dialogues.Length - 1)
             {
+                dialogueIndex++;
                 UpdateDialogue();
             }
             else
-           {
-            SceneManager.LoadScene("Scene3.3b");
+            {
+                // Load the next scene after the final dialogue
+                SceneManager.LoadScene("Scene3.3b");
+            }
         }
+
+        // Q = Previous dialogue
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            if (dialogueIndex > 0)
+            {
+                dialogueIndex--;
+                UpdateDialogue();
+            }
         }
     }
 

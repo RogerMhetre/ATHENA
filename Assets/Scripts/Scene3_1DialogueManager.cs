@@ -6,7 +6,6 @@ public class Chapter3Scene1DialogueManager : MonoBehaviour
     public SceneTransition sceneTransition;
     public TextMeshProUGUI dialogueText;
 
-
     public GameObject socialEngineeringSlide;
     public GameObject phishingSlide;
     public GameObject tailgatingSlide;
@@ -15,8 +14,9 @@ public class Chapter3Scene1DialogueManager : MonoBehaviour
     public GameObject summarySlide;
 
     private int dialogueIndex = 0;
+    private bool isTransitioning = false;
 
-    string[] dialogues =
+    private string[] dialogues =
     {
         // Image 1 — Social Engineering
         "Before we learn about different cyber attacks, remember one important thing — sometimes the weakest point isn't the computer... it's the person using it.",
@@ -45,22 +45,37 @@ public class Chapter3Scene1DialogueManager : MonoBehaviour
 
     void Start()
     {
+        dialogueIndex = 0;
         UpdateDialogue();
     }
 
     void Update()
     {
+        if (isTransitioning)
+            return;
+
+        // E = Next dialogue
         if (Input.GetKeyDown(KeyCode.E))
         {
-            dialogueIndex++;
-
-            if (dialogueIndex < dialogues.Length)
+            if (dialogueIndex < dialogues.Length - 1)
             {
+                dialogueIndex++;
                 UpdateDialogue();
             }
             else
             {
+                isTransitioning = true;
                 sceneTransition.LoadNextScene("Chapter3Scene2");
+            }
+        }
+
+        // Q = Previous dialogue
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            if (dialogueIndex > 0)
+            {
+                dialogueIndex--;
+                UpdateDialogue();
             }
         }
     }
@@ -77,7 +92,7 @@ public class Chapter3Scene1DialogueManager : MonoBehaviour
         pretextingSlide.SetActive(false);
         summarySlide.SetActive(false);
 
-        // Select slide
+        // Select slide based on dialogue index
         if (dialogueIndex <= 1)
         {
             socialEngineeringSlide.SetActive(true);
