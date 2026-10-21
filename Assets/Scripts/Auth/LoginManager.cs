@@ -11,6 +11,9 @@ public class LoginManager : MonoBehaviour
     [SerializeField] private GameObject loginPanel;
     [SerializeField] private GameObject registerPanel;
 
+    [SerializeField] private SceneTransition sceneTransition;
+    [SerializeField] private string nextSceneName = "Scene_01"; 
+
     [SerializeField] private TMP_InputField registerUsernameInput;
     [SerializeField] private TMP_InputField registerEmailInput;
     [SerializeField] private TMP_InputField registerPasswordInput;
@@ -48,13 +51,13 @@ public class LoginManager : MonoBehaviour
 
             yield return request.SendWebRequest();
 
-            if (request.result == UnityWebRequest.Result.Success)
-            {
+            if (request.result == UnityWebRequest.Result.Success){
                 Debug.Log("LOGIN SUCCESS!!");
                 Debug.Log(request.downloadHandler.text);
+
+                sceneTransition.LoadNextScene(nextSceneName);
             }
-            else
-            {
+            else{
                 Debug.LogError("LOGIN FAILED: " + request.error);
                 Debug.LogError(request.downloadHandler.text);
             }
