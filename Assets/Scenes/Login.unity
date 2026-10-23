@@ -5491,6 +5491,8 @@ MonoBehaviour:
   passwordInput: {fileID: 468085664}
   loginPanel: {fileID: 1370209410}
   registerPanel: {fileID: 2131817550}
+  sceneTransition: {fileID: 599623955}
+  nextSceneName: Scene_01
   registerUsernameInput: {fileID: 1743667955}
   registerEmailInput: {fileID: 795529331}
   registerPasswordInput: {fileID: 872432868}
