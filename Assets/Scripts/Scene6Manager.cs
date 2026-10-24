@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using System.Collections;
+using UnityEngine.SceneManagement;
 
 public class Scene6Manager : MonoBehaviour
 {
@@ -39,11 +40,15 @@ public class Scene6Manager : MonoBehaviour
     public GameObject fadePanel;
     public float fadeDuration = 1f;
 
+    [Header("Scene Transition")]
+    public string nextSceneName = "Scene3.1";
+
     private int dialogueIndex = 0;
     private bool dialogueFinished = false;
     private bool teachingStarted = false;
     private bool missionStarted = false;
     private bool sceneEnding = false;
+    private bool loadingNextScene = false;
 
     // 0 = Teaching
     // 1 = Teaching1
@@ -110,6 +115,7 @@ public class Scene6Manager : MonoBehaviour
 
         missionStarted = false;
         sceneEnding = false;
+        loadingNextScene = false;
 
         ShowDialogue();
     }
@@ -426,6 +432,47 @@ public class Scene6Manager : MonoBehaviour
         startMissionButton.SetActive(false);
 
         missionLauncher.LaunchWormMission();
+    }
+
+
+    // =========================================================
+    // LOAD NEXT SCENE (called by MissionLauncher when worm mission closes)
+    // =========================================================
+
+    public void LoadNextScene()
+    {
+        if (loadingNextScene)
+        {
+            return;
+        }
+
+        loadingNextScene = true;
+        StartCoroutine(FadeAndLoadNextScene());
+    }
+
+    private IEnumerator FadeAndLoadNextScene()
+    {
+        if (fadePanel != null)
+        {
+            fadePanel.SetActive(true);
+            yield return StartCoroutine(Fade(1f));
+        }
+
+        if (!Application.CanStreamedLevelBeLoaded(nextSceneName))
+        {
+            Debug.LogError("Cannot load scene '" + nextSceneName +
+                           "'. Check the exact scene name and add it to Build Profiles.");
+            loadingNextScene = false;
+
+            if (fadePanel != null)
+            {
+                yield return StartCoroutine(Fade(0f));
+            }
+
+            yield break;
+        }
+
+        SceneManager.LoadScene(nextSceneName);
     }
 
     // =========================================================

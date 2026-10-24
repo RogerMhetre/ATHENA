@@ -1,12 +1,14 @@
-
 using UnityEngine;
 using System.Diagnostics;
 using System.IO;
+using System.Collections;
+using UnityEngine.SceneManagement;
 
 public class MissionLauncher : MonoBehaviour
 {
     [Header("Python Settings")]
-    public string pythonPath = @"C:\Users\piyus\AppData\Local\Programs\Python\Python313\python.exe";
+    public string pythonPath =
+        @"C:\Users\piyus\AppData\Local\Programs\Python\Python313\python.exe";
 
     [Header("Mission Files")]
     public string missionFolder =
@@ -14,12 +16,12 @@ public class MissionLauncher : MonoBehaviour
 
     public void LaunchVirusMission()
     {
-        LaunchMission("m1_virus.py");
+        LaunchMission("m1_virus.py", "Ch2_scene5");
     }
 
     public void LaunchWormMission()
     {
-        LaunchMission("m2_worms.py");
+        LaunchMission("m2_worms.py", "Scene3.1");
     }
 
     public void LaunchTrojanMission()
@@ -29,12 +31,12 @@ public class MissionLauncher : MonoBehaviour
 
     public void LaunchPhishingMission()
     {
-        LaunchMission("m4_phishing.py");
+        LaunchMission("m4_phishing.py", "Scene3.3a");
     }
 
     public void LaunchTailgatingMission()
     {
-        LaunchMission("m5_tailgaiting.py");
+        LaunchMission("m5_tailgaiting.py","Scene3.3b");
     }
 
     public void LaunchShoulderSurfingMission()
@@ -52,7 +54,9 @@ public class MissionLauncher : MonoBehaviour
         LaunchMission("biometrics_mission.py");
     }
 
-    private void LaunchMission(string fileName)
+    private void LaunchMission(
+        string fileName,
+        string nextSceneName = null)
     {
         string scriptPath = Path.Combine(missionFolder, fileName);
 
@@ -72,22 +76,83 @@ public class MissionLauncher : MonoBehaviour
 
         try
         {
-            ProcessStartInfo info = new ProcessStartInfo();
-            info.FileName = pythonPath;
-            info.Arguments = "\"" + scriptPath + "\"";
-            info.WorkingDirectory = missionFolder;
-            info.UseShellExecute = false;
-            info.CreateNoWindow = true;
+            ProcessStartInfo info = new ProcessStartInfo
+            {
+                FileName = pythonPath,
+                Arguments = "\"" + scriptPath + "\"",
+                WorkingDirectory = missionFolder,
+                UseShellExecute = false,
+                CreateNoWindow = false
+            };
 
-            Process.Start(info);
+            Process process = Process.Start(info);
 
-            UnityEngine.Debug.Log(
-                "Launched mission: " + fileName);
+            if (process == null)
+            {
+                UnityEngine.Debug.LogError(
+                    "Failed to start mission: " + fileName);
+                return;
+            }
+
+            UnityEngine.Debug.Log("Launched mission: " + fileName);
+
+            if (!string.IsNullOrEmpty(nextSceneName))
+            {
+                StartCoroutine(
+                    WaitForMission(process, nextSceneName));
+            }
+            else
+            {
+                process.Dispose();
+            }
         }
         catch (System.Exception e)
         {
             UnityEngine.Debug.LogError(
                 "Could not launch mission: " + e.Message);
+        }
+    }
+
+    private IEnumerator WaitForMission(
+        Process process,
+        string nextSceneName)
+    {
+        while (true)
+        {
+            bool hasExited;
+
+            try
+            {
+                hasExited = process.HasExited;
+            }
+            catch (System.Exception e)
+            {
+                UnityEngine.Debug.LogError(
+                    "Could not check mission process: " + e.Message);
+                process.Dispose();
+                yield break;
+            }
+
+            if (hasExited)
+                break;
+
+            yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        process.Dispose();
+
+        UnityEngine.Debug.Log(
+            "Mission closed. Loading scene: " + nextSceneName);
+
+        if (Application.CanStreamedLevelBeLoaded(nextSceneName))
+        {
+            SceneManager.LoadScene(nextSceneName);
+        }
+        else
+        {
+            UnityEngine.Debug.LogError(
+                "Scene '" + nextSceneName +
+                "' cannot be loaded. Check its exact name in Build Profiles.");
         }
     }
 }

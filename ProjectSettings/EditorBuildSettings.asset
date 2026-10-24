@@ -42,6 +42,12 @@ EditorBuildSettings:
     path: Assets/Scenes/Ch2_scene6.unity
     guid: de86491fb18d1304dbc798c85f46ee5a
   - enabled: 1
+    path: Assets/Scenes/scene3.1.unity
+    guid: c189977ad67de614f8984895db501116
+  - enabled: 1
+    path: Assets/Scenes/scene3.2.unity
+    guid: c33fa18a48ab47947891d22a25b79b29
+  - enabled: 0
     path: Assets/Scenes/Ch2_sscene7.unity
     guid: cb19c470b1f65b14386d843f0eb12d9f
   - enabled: 1

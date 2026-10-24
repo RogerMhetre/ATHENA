@@ -1,12 +1,14 @@
+
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Chapter3Scene1DialogueManager : MonoBehaviour
 {
-    public SceneTransition sceneTransition;
+    [Header("Dialogue UI")]
     public TextMeshProUGUI dialogueText;
 
-
+    [Header("Teaching Slides")]
     public GameObject socialEngineeringSlide;
     public GameObject phishingSlide;
     public GameObject tailgatingSlide;
@@ -14,42 +16,61 @@ public class Chapter3Scene1DialogueManager : MonoBehaviour
     public GameObject pretextingSlide;
     public GameObject summarySlide;
 
-    private int dialogueIndex = 0;
+    [Header("Next Scene")]
+    public string nextSceneName = "scene3.2";
 
-    string[] dialogues =
+    private int dialogueIndex = 0;
+    private bool isTransitioning = false;
+
+    private readonly string[] dialogues =
     {
-        // Image 1 — Social Engineering
+        // Social Engineering
         "Teacher: Before we learn about different cyber attacks, remember one important thing — sometimes the weakest point isn't the computer... it's the person using it.",
         "Teacher: Attackers can manipulate people into revealing information or doing something that puts their security at risk.",
 
-        // Image 2 — Phishing
+        // Phishing
         "Teacher: Phishing is one of the most common ways attackers trick people. They make a message or website look like it came from someone you trust.",
         "Teacher: So before clicking a link or entering your password, always check who sent it and where the link actually takes you.",
 
-        // Image 3 — Tailgating
+        // Tailgating
         "Teacher: Cybersecurity isn't only about computers. Physical access matters too.",
         "Teacher: If someone follows an authorized employee through a secure door without proper access, that is a social engineering technique called tailgating.",
 
-        // Image 4 — Shoulder Surfing
+        // Shoulder Surfing
         "Teacher: You might think your password is safe because you haven't shared it with anyone.",
         "Teacher: But what if someone simply watches you type it? That's why you should always be careful when entering sensitive information in public places.",
 
-        // Image 5 — Pretexting
+        // Pretexting
         "Teacher: Another technique is pretexting, where the attacker creates a believable story before asking you for information.",
         "Teacher: For example, someone might pretend to be from IT support and give you a convincing reason to reveal your password.",
 
-        // Image 6 — Summary
+        // Summary
         "Teacher: So, remember that social engineering attacks depend heavily on human trust and behavior.",
         "Teacher: Phishing, tailgating, shoulder surfing and pretexting may look different, but the goal is the same — tricking people into compromising security."
     };
 
-    void Start()
+    private void Start()
     {
+        dialogueIndex = 0;
+        isTransitioning = false;
+
+        if (dialogueText == null)
+        {
+            Debug.LogError(
+                "Dialogue Text is not assigned in the Inspector!"
+            );
+            enabled = false;
+            return;
+        }
+
         UpdateDialogue();
     }
 
-    void Update()
+    private void Update()
     {
+        if (isTransitioning)
+            return;
+
         if (Input.GetKeyDown(KeyCode.E))
         {
             dialogueIndex++;
@@ -60,47 +81,79 @@ public class Chapter3Scene1DialogueManager : MonoBehaviour
             }
             else
             {
-                sceneTransition.LoadNextScene("Chapter3Scene2");
+                GoToNextScene();
             }
         }
     }
 
-    void UpdateDialogue()
+    private void UpdateDialogue()
     {
+        if (dialogueIndex < 0 || dialogueIndex >= dialogues.Length)
+            return;
+
         dialogueText.text = dialogues[dialogueIndex];
 
-        // Disable all slides
-        socialEngineeringSlide.SetActive(false);
-        phishingSlide.SetActive(false);
-        tailgatingSlide.SetActive(false);
-        shoulderSurfingSlide.SetActive(false);
-        pretextingSlide.SetActive(false);
-        summarySlide.SetActive(false);
+        // Hide all slides first.
+        SetSlideActive(socialEngineeringSlide, false);
+        SetSlideActive(phishingSlide, false);
+        SetSlideActive(tailgatingSlide, false);
+        SetSlideActive(shoulderSurfingSlide, false);
+        SetSlideActive(pretextingSlide, false);
+        SetSlideActive(summarySlide, false);
 
-        // Select slide
+        // Display the correct slide.
         if (dialogueIndex <= 1)
         {
-            socialEngineeringSlide.SetActive(true);
+            SetSlideActive(socialEngineeringSlide, true);
         }
         else if (dialogueIndex <= 3)
         {
-            phishingSlide.SetActive(true);
+            SetSlideActive(phishingSlide, true);
         }
         else if (dialogueIndex <= 5)
         {
-            tailgatingSlide.SetActive(true);
+            SetSlideActive(tailgatingSlide, true);
         }
         else if (dialogueIndex <= 7)
         {
-            shoulderSurfingSlide.SetActive(true);
+            SetSlideActive(shoulderSurfingSlide, true);
         }
         else if (dialogueIndex <= 9)
         {
-            pretextingSlide.SetActive(true);
+            SetSlideActive(pretextingSlide, true);
         }
         else
         {
-            summarySlide.SetActive(true);
+            SetSlideActive(summarySlide, true);
         }
+    }
+
+    private void SetSlideActive(GameObject slide, bool active)
+    {
+        if (slide != null)
+        {
+            slide.SetActive(active);
+        }
+    }
+
+    private void GoToNextScene()
+    {
+        if (isTransitioning)
+            return;
+
+        if (!Application.CanStreamedLevelBeLoaded(nextSceneName))
+        {
+            Debug.LogError(
+                "Cannot load scene '" + nextSceneName +
+                "'. Check the exact scene name and Build Profiles Scene List."
+            );
+            return;
+        }
+
+        isTransitioning = true;
+
+        Debug.Log("Loading next scene: " + nextSceneName);
+
+        SceneManager.LoadScene(nextSceneName);
     }
 }

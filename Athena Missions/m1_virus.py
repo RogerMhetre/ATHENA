@@ -1,3 +1,4 @@
+import os;
 """
 PROJECT ATHENA - Mission 01: INFECTED PENDRIVE      (mission01.py)
 Everything here is a FICTIONAL simulation.  Bright redesign: cream background, white cards, Poppins font.
@@ -197,13 +198,31 @@ class Game:
         elif st == "SUCCESS" and self.t > 3.4 and self.btn_complete.hit(pos):
             self.snd.play("win")
             self.go("COMPLETE")
+
+        elif st == "COMPLETE" and self.btn_return.hit(pos):
+            self.snd.play("click")
+
+            status_path = os.path.join(
+                os.path.dirname(os.path.abspath(__file__)),
+                "mission_status.txt"
+            )
+
+            try:
+                with open(status_path, "w", encoding="utf-8") as status_file:
+                    tatus_file.write("SUCCESS")
+
+                print("MISSION_SUCCESS: Returning to ATHENA.")
+
+            except OSError as e:
+                print("Could not notify Unity:", e)
+                return
+
+            raise BackToHub()
         elif st == "FAILURE" and self.btn_retry.hit(pos):
             self.snd.play("click")
             self.reset_mission()
             self.go("SCANNING")
-        elif st == "COMPLETE" and self.btn_return.hit(pos):
-            self.snd.play("click")
-            self.go("MENU")
+        
         elif st == "MENU":
             if self.btn_replay.hit(pos):
                 self.snd.play("click")

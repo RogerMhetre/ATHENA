@@ -1,9 +1,17 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class LabEntranceDialogueManagera : MonoBehaviour
 {
     public TextMeshProUGUI dialogueText;
+
+    [Header("Tailgating Mission")]
+    public MissionLauncher missionLauncher;
+    public GameObject startMissionButton;
+
+    private bool missionStarted = false;
+    private bool missionButtonShown = false;
 
         
 
@@ -311,25 +319,100 @@ public class LabEntranceDialogueManagera : MonoBehaviour
 
     void Start()
     {
+        missionStarted = false;
+        missionButtonShown = false;
+
+        if (startMissionButton != null)
+        {
+            startMissionButton.SetActive(false);
+
+            Button button = startMissionButton.GetComponent<Button>();
+            if (button != null)
+            {
+                button.onClick.RemoveListener(StartTailgatingMission);
+                button.onClick.AddListener(StartTailgatingMission);
+            }
+            else
+            {
+                Debug.LogError(
+                    "Start Mission Button needs a Unity UI Button component.");
+            }
+        }
+        else
+        {
+            Debug.LogError(
+                "Start Mission Button is not assigned in the Inspector.");
+        }
+
+        if (missionLauncher == null)
+            missionLauncher = FindObjectOfType<MissionLauncher>();
+
+        if (missionLauncher == null)
+            Debug.LogError(
+                "MissionLauncher was not found. Assign it in the Inspector.");
+
         UpdateDialogue();
     }
 
 
     void Update()
     {
+        // Stop dialogue input once the mission button is shown or the mission starts.
+        if (missionButtonShown || missionStarted)
+            return;
+
         if (Input.GetKeyDown(KeyCode.E))
         {
-            dialogueIndex++;
-
-            if (dialogueIndex < dialogues.Length)
+            if (dialogueIndex < dialogues.Length - 1)
             {
+                dialogueIndex++;
                 UpdateDialogue();
             }
             else
             {
-                Debug.Log("Lab Entrance Scene Finished");
+                ShowTailgatingMissionButton();
             }
         }
+    }
+
+    private void ShowTailgatingMissionButton()
+    {
+        missionButtonShown = true;
+
+        if (dialogueText != null)
+        {
+            dialogueText.text =
+                "Raj: We stopped an unauthorized person from entering the lab. " +
+                "Click below to start the Tailgating mission!";
+        }
+
+        if (startMissionButton != null)
+            startMissionButton.SetActive(true);
+
+        Debug.Log("Tailgating mission button shown.");
+    }
+
+    public void StartTailgatingMission()
+    {
+        if (missionStarted)
+            return;
+
+        if (missionLauncher == null)
+            missionLauncher = FindObjectOfType<MissionLauncher>();
+
+        if (missionLauncher == null)
+        {
+            Debug.LogError(
+                "No MissionLauncher found. Assign one in the Inspector.");
+            return;
+        }
+
+        missionStarted = true;
+
+        if (startMissionButton != null)
+            startMissionButton.SetActive(false);
+
+        missionLauncher.LaunchTailgatingMission();
     }
 
 

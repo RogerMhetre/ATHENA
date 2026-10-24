@@ -37,20 +37,19 @@ public class Ch2Scene4Manager : MonoBehaviour
 
     private int dialogueIndex = 0;
     private CanvasGroup fadeCanvasGroup;
+
     private bool missionStarted = false;
+    private bool missionCompleted = false;
     private bool isLoadingScene = false;
 
     void Start()
     {
-        // Set up the fade panel.
         if (fadePanel != null)
         {
             fadeCanvasGroup = fadePanel.GetComponent<CanvasGroup>();
 
             if (fadeCanvasGroup == null)
-            {
                 fadeCanvasGroup = fadePanel.AddComponent<CanvasGroup>();
-            }
 
             fadeCanvasGroup.alpha = 0f;
             fadeCanvasGroup.blocksRaycasts = false;
@@ -61,17 +60,11 @@ public class Ch2Scene4Manager : MonoBehaviour
             Debug.LogError("Fade Panel is not assigned!");
         }
 
-        // Hide the mission button initially.
         if (startMissionButton != null)
-        {
             startMissionButton.SetActive(false);
-        }
         else
-        {
             Debug.LogError("Start Mission Button is not assigned!");
-        }
 
-        // Set initial backgrounds.
         if (scene4BG != null) scene4BG.SetActive(true);
         if (bedroomBG != null) bedroomBG.SetActive(false);
         if (pendriveInserting != null) pendriveInserting.SetActive(false);
@@ -81,13 +74,9 @@ public class Ch2Scene4Manager : MonoBehaviour
         HideAllCharacters();
 
         if (dialogueText != null)
-        {
             dialogueText.text = "Namaste Aunty!! Is User home?";
-        }
         else
-        {
             Debug.LogError("Dialogue Text is not assigned!");
-        }
     }
 
     void Update()
@@ -95,12 +84,20 @@ public class Ch2Scene4Manager : MonoBehaviour
         if (isLoadingScene || missionStarted)
             return;
 
-        if (startMissionButton != null &&
-            startMissionButton.activeSelf)
-            return;
-
         if (Input.GetKeyDown(KeyCode.E))
         {
+            // After returning from Python, E loads Scene 2.5.
+            if (missionCompleted)
+            {
+                LoadNextScene();
+                return;
+            }
+
+            // Wait for the player to click Start Mission.
+            if (startMissionButton != null &&
+                startMissionButton.activeSelf)
+                return;
+
             NextDialogue();
         }
     }
@@ -223,16 +220,15 @@ public class Ch2Scene4Manager : MonoBehaviour
         }
     }
 
-    // Connect this method to the Start Mission button.
+    // Called by the Start Mission button.
     public void StartVirusMission()
     {
-        if (missionStarted || isLoadingScene)
+        if (missionStarted || missionCompleted || isLoadingScene)
             return;
 
         if (missionLauncher == null)
         {
-            Debug.LogError(
-                "MissionLauncher is not assigned in the Inspector!");
+            Debug.LogError("MissionLauncher is not assigned!");
             return;
         }
 
@@ -244,7 +240,32 @@ public class Ch2Scene4Manager : MonoBehaviour
         missionLauncher.LaunchVirusMission();
     }
 
-    // Call this after the virus mission is completed successfully.
+    // Called by MissionLauncher when Python reports success.
+    // This resumes Scene 2.4. It does NOT load Scene 2.5.
+    public void MissionCompleted()
+    {
+        if (isLoadingScene || missionCompleted)
+            return;
+
+        missionStarted = false;
+        missionCompleted = true;
+
+        if (startMissionButton != null)
+            startMissionButton.SetActive(false);
+
+        if (dialogueText != null)
+        {
+            dialogueText.text =
+                "Raj: Virus quarantined successfully! Press E to continue.";
+        }
+
+        Debug.Log(
+            "Virus mission completed. Back in Scene 2.4. Press E to continue.");
+    }
+
+    
+
+    // Called when the player presses E after mission completion.
     public void LoadNextScene()
     {
         if (isLoadingScene)
@@ -267,7 +288,6 @@ public class Ch2Scene4Manager : MonoBehaviour
             Fade(0f, 1f, fadeDuration)
         );
 
-        // Verify that Scene 5 can be loaded.
         if (Application.CanStreamedLevelBeLoaded(nextSceneName))
         {
             SceneManager.LoadScene(nextSceneName);
@@ -276,8 +296,7 @@ public class Ch2Scene4Manager : MonoBehaviour
         {
             Debug.LogError(
                 "Cannot load scene: " + nextSceneName +
-                ". Check its name and add it to the active Build Profile."
-            );
+                ". Check the scene name and active Build Profile.");
 
             isLoadingScene = false;
 
