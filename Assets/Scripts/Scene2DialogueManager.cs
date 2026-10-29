@@ -72,19 +72,32 @@ public class Scene2DialogueManager : MonoBehaviour
 }
 
     void Update()
+{
+    // Previous dialogue/frame
+    if (Input.GetKeyDown(KeyCode.W))
     {
-        if (Input.GetKeyDown(KeyCode.E))
+        if (dialogueIndex > 0)
         {
-            dialogueIndex++;
+            dialogueIndex--;
+            UpdateDialogue();
+        }
 
-            if (dialogueIndex < dialogues.Length)
-            {
-                UpdateDialogue();
-            }else{
-        
-            sceneTransition.LoadNextScene("Scene_03_Bedroom");
-         
+        return;
     }
+
+    // Next dialogue/frame
+    if (Input.GetKeyDown(KeyCode.E))
+    {
+        dialogueIndex++;
+
+        if (dialogueIndex < dialogues.Length)
+        {
+            UpdateDialogue();
+        }
+        else
+        {
+            sceneTransition.LoadNextScene("Scene_03_Bedroom");
         }
     }
+}
 }

@@ -73,21 +73,34 @@ public class Scene3DialogueManager : MonoBehaviour
     }
 
     void Update()
+{
+    // Go to the previous dialogue/frame
+    if (Input.GetKeyDown(KeyCode.W))
     {
-        if (Input.GetKeyDown(KeyCode.E))
+        if (dialogueIndex > 0)
         {
-            dialogueIndex++;
+            dialogueIndex--;
+            UpdateDialogue();
+        }
 
-            if (dialogueIndex < dialogues.Length)
-            {
-                UpdateDialogue();
-            }
-            else
-    {
-        SceneManager.LoadScene("Scene_1.1_AthenaCIA");
+        return;
     }
+
+    // Go to the next dialogue/frame
+    if (Input.GetKeyDown(KeyCode.E))
+    {
+        dialogueIndex++;
+
+        if (dialogueIndex < dialogues.Length)
+        {
+            UpdateDialogue();
+        }
+        else
+        {
+            SceneManager.LoadScene("Scene_1.1_AthenaCIA");
         }
     }
+}
 
 
 IEnumerator AthenaEntrance()

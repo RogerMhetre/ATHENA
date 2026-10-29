@@ -1,4 +1,3 @@
-
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -59,6 +58,7 @@ public class Chapter3Scene1DialogueManager : MonoBehaviour
             Debug.LogError(
                 "Dialogue Text is not assigned in the Inspector!"
             );
+
             enabled = false;
             return;
         }
@@ -66,34 +66,55 @@ public class Chapter3Scene1DialogueManager : MonoBehaviour
         UpdateDialogue();
     }
 
-    private void Update()
+  private void Update()
+{
+    if (isTransitioning)
+        return;
+
+    // W = Previous dialogue
+    if (Input.GetKeyDown(KeyCode.W))
     {
-        if (isTransitioning)
-            return;
+        Debug.Log("W pressed");
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (dialogueIndex > 0)
         {
-            dialogueIndex++;
-
-            if (dialogueIndex < dialogues.Length)
-            {
-                UpdateDialogue();
-            }
-            else
-            {
-                GoToNextScene();
-            }
+            dialogueIndex--;
+            UpdateDialogue();
+            Debug.Log("Previous dialogue index: " + dialogueIndex);
         }
+
+        return;
     }
 
+    // E = Next dialogue
+    if (Input.GetKeyDown(KeyCode.E))
+    {
+        Debug.Log("E pressed");
+
+        if (dialogueIndex < dialogues.Length - 1)
+        {
+            dialogueIndex++;
+            UpdateDialogue();
+        }
+        else
+        {
+            GoToNextScene();
+        }
+    }
+}
     private void UpdateDialogue()
     {
-        if (dialogueIndex < 0 || dialogueIndex >= dialogues.Length)
+        if (dialogues == null ||
+            dialogueIndex < 0 ||
+            dialogueIndex >= dialogues.Length)
+        {
             return;
+        }
 
+        // Update dialogue text.
         dialogueText.text = dialogues[dialogueIndex];
 
-        // Hide all slides first.
+        // Hide all slides before showing the correct one.
         SetSlideActive(socialEngineeringSlide, false);
         SetSlideActive(phishingSlide, false);
         SetSlideActive(tailgatingSlide, false);
@@ -101,7 +122,7 @@ public class Chapter3Scene1DialogueManager : MonoBehaviour
         SetSlideActive(pretextingSlide, false);
         SetSlideActive(summarySlide, false);
 
-        // Display the correct slide.
+        // Show the slide associated with the current dialogue.
         if (dialogueIndex <= 1)
         {
             SetSlideActive(socialEngineeringSlide, true);
@@ -147,6 +168,7 @@ public class Chapter3Scene1DialogueManager : MonoBehaviour
                 "Cannot load scene '" + nextSceneName +
                 "'. Check the exact scene name and Build Profiles Scene List."
             );
+
             return;
         }
 

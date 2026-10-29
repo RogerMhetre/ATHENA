@@ -354,27 +354,39 @@ public class LabEntranceDialogueManagera : MonoBehaviour
         UpdateDialogue();
     }
 
+void Update()
+{
+    // Stop dialogue input once the mission button is shown
+    // or the mission starts.
+    if (missionButtonShown || missionStarted)
+        return;
 
-    void Update()
+    // W = Previous dialogue
+    if (Input.GetKeyDown(KeyCode.W))
     {
-        // Stop dialogue input once the mission button is shown or the mission starts.
-        if (missionButtonShown || missionStarted)
-            return;
-
-        if (Input.GetKeyDown(KeyCode.E))
+        if (dialogueIndex > 0)
         {
-            if (dialogueIndex < dialogues.Length - 1)
-            {
-                dialogueIndex++;
-                UpdateDialogue();
-            }
-            else
-            {
-                ShowTailgatingMissionButton();
-            }
+            dialogueIndex--;
+            UpdateDialogue();
         }
+
+        return;
     }
 
+    // E = Next dialogue
+    if (Input.GetKeyDown(KeyCode.E))
+    {
+        if (dialogueIndex < dialogues.Length - 1)
+        {
+            dialogueIndex++;
+            UpdateDialogue();
+        }
+        else
+        {
+            ShowTailgatingMissionButton();
+        }
+    }
+}
     private void ShowTailgatingMissionButton()
     {
         missionButtonShown = true;

@@ -1,4 +1,3 @@
-
 using TMPro;
 using UnityEngine;
 using System.Collections;
@@ -19,24 +18,30 @@ public class Scene3Manager : MonoBehaviour
     [Header("Fade")]
     public GameObject fadePanel;
 
-    // CHANGE THE NEXT SCENE NAME HERE
-    private string nextSceneName =  "Ch2_scene4";
+    // Next scene name
+    private string nextSceneName = "Ch2_scene4";
 
     private int currentStep = 0;
+    private bool isTransitioning = false;
 
     private void Start()
     {
-        ShowBackground(rohanUsingLaptop);
+        if (fadePanel != null)
+            fadePanel.SetActive(false);
 
-        fadePanel.SetActive(false);
-
-        dialogueText.text =
-            "<i>Rohan is working on his laptop searching for the newly launched game the GTA Fan Andreas… Since the game is newly launched and a high end game it is quite expensive Rohan cant purchase the game so he is looking for a cracked version of the game for him so that he can download and play the game for free.</i>";
+        ShowStep(0);
     }
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.E))
+        if (isTransitioning)
+            return;
+
+        if (Input.GetKeyDown(KeyCode.W))
+        {
+            PreviousStep();
+        }
+        else if (Input.GetKeyDown(KeyCode.E))
         {
             NextStep();
         }
@@ -44,10 +49,37 @@ public class Scene3Manager : MonoBehaviour
 
     private void NextStep()
     {
-        currentStep++;
-
-        switch (currentStep)
+        if (currentStep < 6)
         {
+            currentStep++;
+            ShowStep(currentStep);
+        }
+        else
+        {
+            StartCoroutine(FadeToBlack());
+        }
+    }
+
+    private void PreviousStep()
+    {
+        if (currentStep <= 0)
+            return;
+
+        currentStep--;
+        ShowStep(currentStep);
+    }
+
+    private void ShowStep(int step)
+    {
+        switch (step)
+        {
+            case 0:
+                ShowBackground(rohanUsingLaptop);
+
+                dialogueText.text =
+                    "<i>Rohan is working on his laptop searching for the newly launched game the GTA Fan Andreas… Since the game is newly launched and a high end game it is quite expensive Rohan cant purchase the game so he is looking for a cracked version of the game for him so that he can download and play the game for free.</i>";
+                break;
+
             case 1:
                 ShowBackground(rohanTryingToFindGame);
 
@@ -89,34 +121,49 @@ public class Scene3Manager : MonoBehaviour
                 dialogueText.text =
                     "<i>Rohan puts the game files and folder into a pendrive and goes to Raj's home.</i>";
                 break;
-
-            default:
-                StartCoroutine(FadeToBlack());
-                break;
         }
     }
 
     private void ShowBackground(GameObject backgroundToShow)
     {
-        rohanUsingLaptop.SetActive(false);
-        rohanTryingToFindGame.SetActive(false);
-        rohanFoundTheGame.SetActive(false);
-        rohanDownloadingGame.SetActive(false);
-        rohanInsertingPendrive.SetActive(false);
+        if (rohanUsingLaptop != null)
+            rohanUsingLaptop.SetActive(false);
 
-        backgroundToShow.SetActive(true);
+        if (rohanTryingToFindGame != null)
+            rohanTryingToFindGame.SetActive(false);
+
+        if (rohanFoundTheGame != null)
+            rohanFoundTheGame.SetActive(false);
+
+        if (rohanDownloadingGame != null)
+            rohanDownloadingGame.SetActive(false);
+
+        if (rohanInsertingPendrive != null)
+            rohanInsertingPendrive.SetActive(false);
+
+        if (backgroundToShow != null)
+            backgroundToShow.SetActive(true);
+        else
+            Debug.LogError("A background is not assigned in Scene3Manager.");
     }
 
     private IEnumerator FadeToBlack()
     {
+        isTransitioning = true;
+
+        if (fadePanel == null)
+        {
+            Debug.LogError("Fade Panel is not assigned in Scene3Manager.");
+            isTransitioning = false;
+            yield break;
+        }
+
         fadePanel.SetActive(true);
 
         CanvasGroup canvasGroup = fadePanel.GetComponent<CanvasGroup>();
 
         if (canvasGroup == null)
-        {
             canvasGroup = fadePanel.AddComponent<CanvasGroup>();
-        }
 
         canvasGroup.alpha = 0f;
 
@@ -132,7 +179,6 @@ public class Scene3Manager : MonoBehaviour
 
         canvasGroup.alpha = 1f;
 
-        // LOAD THE NEXT SCENE AFTER FADING TO BLACK
         SceneManager.LoadScene(nextSceneName);
     }
 }

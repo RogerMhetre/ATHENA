@@ -256,14 +256,65 @@ public class ClassroomDialogue : MonoBehaviour
     // =========================
     // UPDATE
     // =========================
-    private void Update()
+   private void Update()
+{
+    if (Input.GetKeyDown(KeyCode.W))
     {
-        if (Input.GetKeyDown(KeyCode.E))
-        {
-            ShowNextDialogue();
-        }
+        ShowPreviousDialogue();
+        return;
     }
 
+    if (Input.GetKeyDown(KeyCode.E))
+    {
+        ShowNextDialogue();
+    }
+}
+
+// =========================
+// PREVIOUS DIALOGUE
+// =========================
+private void ShowPreviousDialogue()
+{
+    if (dialogueIndex <= 0)
+        return;
+
+    // Go back one dialogue index
+    dialogueIndex--;
+
+    // Reset special sequences when moving backward
+    if (dialogueIndex < 14)
+    {
+        postLessonStarted = false;
+        teacherArrived = false;
+    }
+
+    // Restore the dialogue and speaker
+    if (dialogueIndex < dialogues.Length)
+    {
+        dialogueText.text = dialogues[dialogueIndex];
+        SetSpeaker(speakers[dialogueIndex]);
+    }
+
+    // Restore character visibility for the student dialogue
+    frd1Arriving.SetActive(false);
+    frd1Standing.SetActive(true);
+    frd1Talking.SetActive(false);
+
+    mainStanding.SetActive(true);
+    mainTalking.SetActive(false);
+
+    frd2Standing.SetActive(true);
+    frd2Talking.SetActive(false);
+
+    // Reset friend arrival state if going back before their arrival
+    if (dialogueIndex < 2)
+    {
+        friend1Arrived = false;
+        frd1Arriving.SetActive(false);
+        frd1Standing.SetActive(false);
+        frd1Talking.SetActive(false);
+    }
+}
 
     // =========================
     // MAIN DIALOGUE CONTROLLER

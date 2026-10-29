@@ -59,24 +59,36 @@ public class Scene4DialogueManager : MonoBehaviour
         UpdateDialogue();
     }
 
-    void Update()
+   void Update()
+{
+    // Go to the previous dialogue/frame
+    if (Input.GetKeyDown(KeyCode.W))
     {
-        if (Input.GetKeyDown(KeyCode.E))
+        if (dialogueIndex > 0)
         {
-            dialogueIndex++;
+            dialogueIndex--;
+            UpdateDialogue();
+        }
 
-            if (dialogueIndex < dialogues.Length)
-            {
-                UpdateDialogue();
-            }
-            else
-            {
-                Debug.Log("Scene Finished");
-                // Load next scene here later
-                SceneManager.LoadScene("Ch2_scene1");
-            }
+        return;
+    }
+
+    // Go to the next dialogue/frame
+    if (Input.GetKeyDown(KeyCode.E))
+    {
+        dialogueIndex++;
+
+        if (dialogueIndex < dialogues.Length)
+        {
+            UpdateDialogue();
+        }
+        else
+        {
+            Debug.Log("Scene Finished");
+            SceneManager.LoadScene("Ch2_scene1");
         }
     }
+}
 
     void UpdateDialogue()
     {

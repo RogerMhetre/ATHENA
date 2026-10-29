@@ -45,49 +45,107 @@ public class DialogueManager : MonoBehaviour
     }
 
     void Update()
+{
+    // Go to the previous dialogue/frame when W is pressed
+    if (Input.GetKeyDown(KeyCode.W))
     {
-        if (Input.GetKeyDown(KeyCode.E))
+        if (dialogueIndex > 0)
         {
-            if (dialogueIndex == 0)
-            {
-                dialogueIndex = 1;
-                dialogueText.text = dialogues[1];
-            }
-            else if (dialogueIndex == 1)
-            {
-                isMoving = true;
-                dialogueIndex = 2;
-            }
-            else if (emailOpened && dialogueIndex == 2)
-            {
-                emailPanel.SetActive(false);
+            dialogueIndex--;
 
-                normalCharacter.SetActive(false);
-                happyCharacter.SetActive(true);
-                thinkingCharacter.SetActive(false);
+            // Restore the appropriate dialogue and character state
+            switch (dialogueIndex)
+            {
+                case 0:
+                    dialogueText.text = dialogues[0];
 
-                dialogueText.text = dialogues[2];
-                dialogueIndex = 3;
-            }
-            else if (dialogueIndex == 3)
-            {
-                normalCharacter.SetActive(false);
-                happyCharacter.SetActive(false);
-                thinkingCharacter.SetActive(true);
+                    normalCharacter.SetActive(true);
+                    happyCharacter.SetActive(false);
+                    thinkingCharacter.SetActive(false);
+                    break;
 
-                dialogueText.text = dialogues[3];
-                dialogueIndex = 4;
-            }
-            else if (dialogueIndex == 4)
-            {
-                dialogueText.text = dialogues[4];
-                dialogueIndex = 5;
-            }
-            else if (dialogueIndex == 5)
-            {
-                sceneTransition.LoadNextScene("Scene_02_Classroom");
+                case 1:
+                    dialogueText.text = dialogues[1];
+
+                    normalCharacter.SetActive(true);
+                    happyCharacter.SetActive(false);
+                    thinkingCharacter.SetActive(false);
+                    isMoving = false;
+                    break;
+
+                case 2:
+                    dialogueText.text = dialogues[2];
+
+                    normalCharacter.SetActive(false);
+                    happyCharacter.SetActive(true);
+                    thinkingCharacter.SetActive(false);
+
+                    if (emailPanel != null)
+                        emailPanel.SetActive(emailOpened);
+                    break;
+
+                case 3:
+                    dialogueText.text = dialogues[3];
+
+                    normalCharacter.SetActive(false);
+                    happyCharacter.SetActive(false);
+                    thinkingCharacter.SetActive(true);
+                    break;
+
+                case 4:
+                    dialogueText.text = dialogues[4];
+                    break;
             }
         }
+
+        return;
+    }
+
+    // Go to the next dialogue/frame when E is pressed
+    if (Input.GetKeyDown(KeyCode.E))
+    {
+        if (dialogueIndex == 0)
+        {
+            dialogueIndex = 1;
+            dialogueText.text = dialogues[1];
+        }
+        else if (dialogueIndex == 1)
+        {
+            isMoving = true;
+            dialogueIndex = 2;
+        }
+        else if (emailOpened && dialogueIndex == 2)
+        {
+            if (emailPanel != null)
+                emailPanel.SetActive(false);
+
+            normalCharacter.SetActive(false);
+            happyCharacter.SetActive(true);
+            thinkingCharacter.SetActive(false);
+
+            dialogueText.text = dialogues[2];
+            dialogueIndex = 3;
+        }
+        else if (dialogueIndex == 3)
+        {
+            normalCharacter.SetActive(false);
+            happyCharacter.SetActive(false);
+            thinkingCharacter.SetActive(true);
+
+            dialogueText.text = dialogues[3];
+            dialogueIndex = 4;
+        }
+        else if (dialogueIndex == 4)
+        {
+            dialogueText.text = dialogues[4];
+            dialogueIndex = 5;
+        }
+        else if (dialogueIndex == 5)
+        {
+            sceneTransition.LoadNextScene("Scene_02_Classroom");
+        }
+    }
+
 
         if (isMoving)
         {

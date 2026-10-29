@@ -1,4 +1,3 @@
-
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -36,13 +35,15 @@ public class Ch2Scene5Manager : MonoBehaviour
 
     private int dialogueIndex = 0;
     private CanvasGroup fadeCanvasGroup;
+
     private bool isFading = false;
     private bool isLoadingScene = false;
     private bool finalDialogueReached = false;
 
+    private Coroutine fadeCoroutine;
+
     void Start()
     {
-        // Fade panel setup
         if (fadePanel != null)
         {
             fadeCanvasGroup = fadePanel.GetComponent<CanvasGroup>();
@@ -59,23 +60,14 @@ public class Ch2Scene5Manager : MonoBehaviour
             Debug.LogError("Fade Panel is not assigned!");
         }
 
-        // Background setup
-        if (scene5BG != null) scene5BG.SetActive(true);
-        if (onePCDisconnected != null) onePCDisconnected.SetActive(false);
-        if (allPCDisconnected != null) allPCDisconnected.SetActive(false);
+        ResetVisuals();
 
-        // Character setup
+        if (scene5BG != null)
+            scene5BG.SetActive(true);
+
         SetActive(rohanNormal, true);
-        SetActive(rohanTalking, false);
-        SetActive(rohanSurprised, false);
-
         SetActive(rajNormal, true);
-        SetActive(rajTalking, false);
-        SetActive(rajSurprised, false);
-
-        SetActive(simranNormal, false);
         SetActive(simranTalking, true);
-        SetActive(simranSurprised, false);
 
         if (dialogueText != null)
         {
@@ -93,9 +85,16 @@ public class Ch2Scene5Manager : MonoBehaviour
         if (isFading || isLoadingScene)
             return;
 
+        // W = previous dialogue
+        if (Input.GetKeyDown(KeyCode.W))
+        {
+            PreviousDialogue();
+            return;
+        }
+
+        // E = next dialogue
         if (Input.GetKeyDown(KeyCode.E))
         {
-            // After the final fade, E loads Scene 6.
             if (finalDialogueReached)
             {
                 StartCoroutine(LoadNextScene());
@@ -108,56 +107,96 @@ public class Ch2Scene5Manager : MonoBehaviour
 
     void NextDialogue()
     {
-        if (dialogueText == null)
+        if (dialogueText == null || dialogueIndex >= 14)
             return;
 
         dialogueIndex++;
+        DisplayDialogue(dialogueIndex, true);
+    }
 
-        switch (dialogueIndex)
+    void PreviousDialogue()
+    {
+        if (dialogueIndex <= 0)
+            return;
+
+        // Cancel a pending fade if the dialogue is being rewound.
+        if (fadeCoroutine != null)
         {
-            case 1:
-                SetActive(simranTalking, false);
-                SetActive(simranNormal, true);
+            StopCoroutine(fadeCoroutine);
+            fadeCoroutine = null;
+        }
 
-                SetActive(rajNormal, false);
-                SetActive(rajTalking, true);
+        isFading = false;
+        finalDialogueReached = false;
+
+        if (fadeCanvasGroup != null)
+        {
+            fadeCanvasGroup.alpha = 0f;
+            fadeCanvasGroup.blocksRaycasts = false;
+        }
+
+        dialogueIndex--;
+        DisplayDialogue(dialogueIndex, false);
+    }
+
+    void DisplayDialogue(int step, bool playEffects)
+    {
+        if (dialogueText == null)
+            return;
+
+        ResetVisuals();
+
+        switch (step)
+        {
+            case 0:
+                if (scene5BG != null)
+                    scene5BG.SetActive(true);
 
                 SetActive(rohanNormal, true);
-                SetActive(rohanTalking, false);
+                SetActive(rajNormal, true);
+                SetActive(simranTalking, true);
+
+                dialogueText.text =
+                    "Ahhh!!! This Java Practical is so boring";
+                break;
+
+            case 1:
+                SetActive(scene5BG, true);
+
+                SetActive(rohanNormal, true);
+                SetActive(rajTalking, true);
+                SetActive(simranNormal, true);
 
                 dialogueText.text =
                     "Nahhh It aint....Do the practicals honestly and see its very much interesting";
                 break;
 
             case 2:
-                SetActive(rajTalking, false);
-                SetActive(rajNormal, true);
+                SetActive(scene5BG, true);
 
-                SetActive(rohanNormal, false);
                 SetActive(rohanTalking, true);
-
+                SetActive(rajNormal, true);
                 SetActive(simranNormal, true);
-                SetActive(simranTalking, false);
 
                 dialogueText.text =
                     "Ahhh yesss I totally agree with it";
                 break;
 
             case 3:
-                SetActive(rohanTalking, false);
-                SetActive(rohanNormal, true);
+                SetActive(scene5BG, true);
 
-                SetActive(rajNormal, false);
+                SetActive(rohanNormal, true);
                 SetActive(rajTalking, true);
+                SetActive(simranNormal, true);
 
                 dialogueText.text = "Yep Broo";
                 break;
 
             case 4:
-                SetActive(rajTalking, false);
-                SetActive(rajNormal, true);
+                SetActive(scene5BG, true);
 
-                SetActive(simranNormal, false);
+                SetActive(rohanNormal, true);
+                SetActive(rajNormal, true);
                 SetActive(simranTalking, true);
 
                 dialogueText.text =
@@ -165,21 +204,21 @@ public class Ch2Scene5Manager : MonoBehaviour
                 break;
 
             case 5:
-                SetActive(simranTalking, false);
-                SetActive(simranNormal, true);
+                SetActive(scene5BG, true);
 
-                SetActive(rohanNormal, false);
                 SetActive(rohanTalking, true);
+                SetActive(rajNormal, true);
+                SetActive(simranNormal, true);
 
                 dialogueText.text =
                     "Ahh but today the computers are pretty slow arent they?";
                 break;
 
             case 6:
-                SetActive(rohanTalking, false);
-                SetActive(rohanNormal, true);
+                SetActive(scene5BG, true);
 
-                SetActive(simranNormal, false);
+                SetActive(rohanNormal, true);
+                SetActive(rajNormal, true);
                 SetActive(simranTalking, true);
 
                 dialogueText.text =
@@ -187,11 +226,7 @@ public class Ch2Scene5Manager : MonoBehaviour
                 break;
 
             case 7:
-                HideAllCharacters();
-
-                SetActive(scene5BG, false);
                 SetActive(onePCDisconnected, true);
-                SetActive(allPCDisconnected, false);
 
                 dialogueText.text =
                     "<i>(One PC got disconnected)</i>";
@@ -200,28 +235,16 @@ public class Ch2Scene5Manager : MonoBehaviour
             case 8:
                 SetActive(onePCDisconnected, true);
 
-                SetActive(rohanNormal, false);
-                SetActive(rohanTalking, false);
                 SetActive(rohanSurprised, true);
-
                 SetActive(rajNormal, true);
-                SetActive(rajTalking, false);
-                SetActive(rajSurprised, false);
-
                 SetActive(simranNormal, true);
-                SetActive(simranTalking, false);
-                SetActive(simranSurprised, false);
 
                 dialogueText.text =
                     "Ahh you see this mine Pc just disconnected ahh!!";
                 break;
 
             case 9:
-                HideAllCharacters();
-
-                SetActive(onePCDisconnected, false);
                 SetActive(allPCDisconnected, true);
-                SetActive(scene5BG, false);
 
                 dialogueText.text =
                     "<i>(All the PCs got disconnected)</i>";
@@ -230,16 +253,8 @@ public class Ch2Scene5Manager : MonoBehaviour
             case 10:
                 SetActive(allPCDisconnected, true);
 
-                SetActive(rohanSurprised, false);
                 SetActive(rohanNormal, true);
-                SetActive(rohanTalking, false);
-
                 SetActive(rajNormal, true);
-                SetActive(rajTalking, false);
-                SetActive(rajSurprised, false);
-
-                SetActive(simranNormal, false);
-                SetActive(simranTalking, false);
                 SetActive(simranSurprised, true);
 
                 dialogueText.text =
@@ -247,40 +262,66 @@ public class Ch2Scene5Manager : MonoBehaviour
                 break;
 
             case 11:
-                SetActive(simranSurprised, true);
-                SetActive(simranNormal, false);
-                SetActive(simranTalking, false);
-
-                SetActive(rajNormal, false);
-                SetActive(rajTalking, false);
-                SetActive(rajSurprised, true);
+                SetActive(allPCDisconnected, true);
 
                 SetActive(rohanNormal, true);
-                SetActive(rohanTalking, false);
-                SetActive(rohanSurprised, false);
+                SetActive(rajSurprised, true);
+                SetActive(simranSurprised, true);
 
                 dialogueText.text =
                     "Heinnnn???? This is very unusual ahh!!! What the hell is happening";
                 break;
 
             case 12:
+                SetActive(allPCDisconnected, true);
+
                 dialogueText.text =
                     "Something is spreading through the college network...";
                 break;
 
             case 13:
+                SetActive(allPCDisconnected, true);
+
                 dialogueText.text =
                     "One by one, all the computers in the lab are shutting down...";
                 break;
 
             case 14:
-                StartCoroutine(FadeOutAtEnd());
+                SetActive(allPCDisconnected, true);
+
+                if (playEffects)
+                {
+                    dialogueText.text = "";
+                    fadeCoroutine = StartCoroutine(FadeOutAtEnd());
+                }
+                else
+                {
+                    // Restore the final black-screen state when rewinding.
+                    dialogueText.text = "";
+
+                    if (fadeCanvasGroup != null)
+                    {
+                        fadeCanvasGroup.alpha = 1f;
+                        fadeCanvasGroup.blocksRaycasts = true;
+                    }
+
+                    finalDialogueReached = true;
+                }
                 break;
 
             default:
-                Debug.Log("End of Scene 5 dialogue.");
+                dialogueText.text = "";
                 break;
         }
+    }
+
+    private void ResetVisuals()
+    {
+        SetActive(scene5BG, false);
+        SetActive(onePCDisconnected, false);
+        SetActive(allPCDisconnected, false);
+
+        HideAllCharacters();
     }
 
     private void SetActive(GameObject obj, bool active)
@@ -315,7 +356,6 @@ public class Ch2Scene5Manager : MonoBehaviour
             Fade(0f, 1f, fadeDuration)
         );
 
-        // Keep the screen black and wait for E.
         if (fadeCanvasGroup != null)
         {
             fadeCanvasGroup.alpha = 1f;
@@ -324,6 +364,7 @@ public class Ch2Scene5Manager : MonoBehaviour
 
         finalDialogueReached = true;
         isFading = false;
+        fadeCoroutine = null;
 
         Debug.Log("Scene 5 finished. Press E to load Scene 6.");
     }
@@ -367,7 +408,10 @@ public class Ch2Scene5Manager : MonoBehaviour
         yield return null;
     }
 
-    IEnumerator Fade(float startAlpha, float endAlpha, float duration)
+    IEnumerator Fade(
+        float startAlpha,
+        float endAlpha,
+        float duration)
     {
         if (fadeCanvasGroup == null)
             yield break;
