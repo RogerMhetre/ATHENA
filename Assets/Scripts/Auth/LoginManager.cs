@@ -12,7 +12,7 @@ public class LoginManager : MonoBehaviour
     [SerializeField] private GameObject registerPanel;
 
     [SerializeField] private SceneTransition sceneTransition;
-    [SerializeField] private string nextSceneName = "Home"; 
+    [SerializeField] private string nextSceneName = "Home";
 
     [SerializeField] private TMP_InputField registerUsernameInput;
     [SerializeField] private TMP_InputField registerEmailInput;
